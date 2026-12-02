@@ -6,7 +6,7 @@
 
 这款桌面助手可以转换文档和图片。要为 AI 设计智能体提供视觉参考，可将项目表单或工作表转为图片，挑选相关页面并附在提示词中。说明需要保留哪些细节，例如字段顺序或表格布局。由你选择和分享图片。
 
-开发者 · [hamzah-altargmy](https://github.com/hamzah-altargmy) · 版本 1.3.3 · [软件许可证 (MIT)](../LICENSE)
+开发者 · [hamzah-altargmy](https://github.com/hamzah-altargmy) · 版本 1.3.4 · [软件许可证 (MIT)](../LICENSE)
 
 ## 选择来源
 

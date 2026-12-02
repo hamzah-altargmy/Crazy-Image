@@ -6,7 +6,7 @@
 
 Bu masaüstü yardımcısı belgeleri ve görüntüleri dönüştürür. Bir yapay zekâ tasarım aracına görsel örnek vermek için proje formlarını veya tablolarını görüntüye dönüştürüp ilgili sayfaları isteğinize ekleyin. Alan sırası gibi korunacak ayrıntıları belirtin. Görüntüleri siz seçer ve paylaşırsınız.
 
-Geliştirici · [hamzah-altargmy](https://github.com/hamzah-altargmy) · Sürüm 1.3.3 · [Yazılım lisansı (MIT)](../LICENSE)
+Geliştirici · [hamzah-altargmy](https://github.com/hamzah-altargmy) · Sürüm 1.3.4 · [Yazılım lisansı (MIT)](../LICENSE)
 
 ## Kaynak seçimi
 

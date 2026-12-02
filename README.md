@@ -6,7 +6,7 @@
 
 ![شاشة اختيار اتجاه التحويل في مجنون الصور](desktop/ui/guide-media/home.webp)
 
-**المطوّر** · [hamzah-altargmy](https://github.com/hamzah-altargmy)　 **الرخصة** · [MIT](LICENSE)　 **الإصدار** · 1.3.3
+**المطوّر** · [hamzah-altargmy](https://github.com/hamzah-altargmy)　 **الرخصة** · [MIT](LICENSE)　 **الإصدار** · 1.3.4
 
 ## جهّز مراجع بصرية لوكيل التصميم
 
@@ -42,7 +42,7 @@
 
 المثبّت غير موقّع رقميًا. قد يعرض Windows SmartScreen تحذيرًا عند التشغيل، وقد تمنع سياسة أجهزة العمل تثبيته. تتوفر بصمة SHA-256 في صفحة الإصدار للتحقق من أن الملف يطابق النسخة المنشورة.
 
-1. نزّل [مثبّت Windows x64](https://github.com/hamzah-altargmy/Crazy-Image/releases/download/v1.3.3/Crazy-Image-1.3.3-Setup.exe) وشغّله لتثبيت التطبيق لحسابك وإضافة اختصار في قائمة ابدأ. تتوفر أيضًا نسخة ZIP محمولة في صفحة الإصدار.
+1. نزّل [مثبّت Windows x64](https://github.com/hamzah-altargmy/Crazy-Image/releases/download/v1.3.4/Crazy-Image-1.3.4-Setup.exe) وشغّله لتثبيت التطبيق لحسابك وإضافة اختصار في قائمة ابدأ. تتوفر أيضًا نسخة ZIP محمولة في صفحة الإصدار.
 2. تأكّد من تثبيت متطلبات التشغيل أدناه. افتح **Crazy Image** من قائمة ابدأ، أو فكّ ضغط النسخة المحمولة بالكامل وشغّل **Crazy Image.exe**.
 3. من الرئيسية اختر **تحويل المستندات إلى صور** أو **من صور إلى مستند**. يمكنك تغيير اللغة والمظهر من الشريط العلوي.
 

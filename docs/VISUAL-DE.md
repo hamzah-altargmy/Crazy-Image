@@ -6,7 +6,7 @@
 
 Dieser Desktop-Assistent konvertiert Dokumente und Bilder. Wandeln Sie Projektformulare oder Tabellen in Bilder um und fügen Sie die passenden Seiten Ihrer Anfrage an einen KI-Designagenten bei. Geben Sie an, was erhalten bleiben soll, etwa die Feldreihenfolge. Sie wählen die Bilder aus und teilen sie selbst.
 
-Entwickler · [hamzah-altargmy](https://github.com/hamzah-altargmy) · Version 1.3.3 · [Softwarelizenz (MIT)](../LICENSE)
+Entwickler · [hamzah-altargmy](https://github.com/hamzah-altargmy) · Version 1.3.4 · [Softwarelizenz (MIT)](../LICENSE)
 
 ## Quellen auswählen
 
