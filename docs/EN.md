@@ -26,6 +26,38 @@ The installer is unsigned. Windows SmartScreen may warn when you run it, and man
 
 Full-sheet mode includes hidden worksheets and ignores saved print ranges. Choose print mode to respect the workbook’s print layout. Full-page HTML renders the screen layout, including visible toolbars. For office-like HTML forms select print mode. JPEG is smaller for photographs, while PNG retains sharp text and flat colors.
 
+## Install from PowerShell
+
+On Windows x64, open PowerShell as your regular user. When upgrading, let conversions finish and close Crazy Image first. These commands download version **1.3.4**, verify its SHA-256 checksum, and silently install it for the current user with a Start menu shortcut. See the prerequisites below.
+
+```powershell
+$version = '1.3.4'
+$name = "Crazy-Image-$version-Setup.exe"
+$url = "https://github.com/hamzah-altargmy/Crazy-Image/releases/download/v$version/$name"
+$setup = Join-Path ([IO.Path]::GetTempPath()) $name
+$expected = 'be61f11e8c91dc9d5d5b1aad4d42e494b6ecb04509a2792438627e842510275a'
+
+Invoke-WebRequest -Uri $url -OutFile $setup -UseBasicParsing -ErrorAction Stop
+if ((Get-FileHash -LiteralPath $setup -Algorithm SHA256 -ErrorAction Stop).Hash -ne $expected) {
+    throw 'SHA-256 mismatch. Installation stopped.'
+}
+
+$installer = Start-Process -FilePath $setup -ArgumentList '/S' -Wait -PassThru -ErrorAction Stop
+if ($installer.ExitCode -ne 0) {
+    throw "Installer exited with code $($installer.ExitCode)."
+}
+```
+
+**Check the installed version and launch the app.** After installation, expect `DisplayVersion` to show `1.3.4`.
+
+```powershell
+$app = Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Crazy Image' -ErrorAction Stop
+$app | Select-Object DisplayName, DisplayVersion, InstallLocation
+Start-Process -FilePath (Join-Path $app.InstallLocation 'Crazy Image.exe')
+```
+
+The checksum applies to this version. For an upgrade, use the download URL and checksum from the [new release](https://github.com/hamzah-altargmy/Crazy-Image/releases).
+
 ## Prerequisites
 
 | Component | Required for | Setup |

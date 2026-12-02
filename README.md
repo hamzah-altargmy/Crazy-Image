@@ -2,7 +2,7 @@
 
 تطبيق سطح مكتب لويندوز يحوّل مستنداتك إلى صور، ويجمع صورك في ملف PDF أو Word أو HTML. اختر ملفات بعينها أو مجلدات بفروعها، وافحص المحتوى داخل التطبيق قبل بدء التحويل.
 
-[تنزيل إصدار Windows x64](https://github.com/hamzah-altargmy/Crazy-Image/releases/latest) · [الدليل المصوّر على GitHub](docs/VISUAL-AR.md) · [English guide](docs/EN.md)
+[تنزيل إصدار Windows x64](https://github.com/hamzah-altargmy/Crazy-Image/releases/latest) · [التثبيت من PowerShell](#powershell) · [الدليل المصوّر على GitHub](docs/VISUAL-AR.md) · [English guide](docs/EN.md)
 
 ![شاشة اختيار اتجاه التحويل في مجنون الصور](desktop/ui/guide-media/home.webp)
 
@@ -55,6 +55,40 @@
 | صفحات HTML | Microsoft Edge، ويُستخدم Poppler أيضًا عند اختيار صفحات الطباعة |
 
 عند تثبيت المحركات في مسارات مخصّصة، عيّن `CRAZY_IMAGE_POPPLER` إلى ملف `pdftoppm.exe` و`CRAZY_IMAGE_OFFICE` إلى ملف `soffice.com` ثم أعد تشغيل التطبيق.
+
+<a id="powershell"></a>
+
+## التثبيت من PowerShell
+
+على Windows x64، افتح PowerShell بحسابك المعتاد. إذا كنت تحدّث نسخة سابقة، انتظر انتهاء مهام التحويل وأغلق التطبيق أولًا. تنزّل الأوامر مثبّت **1.3.4** وتتحقق من بصمته ثم تثبّته بصمت لحسابك وتضيف اختصاره إلى قائمة ابدأ. متطلبات التشغيل مذكورة في الجدول أعلاه.
+
+```powershell
+$version = '1.3.4'
+$name = "Crazy-Image-$version-Setup.exe"
+$url = "https://github.com/hamzah-altargmy/Crazy-Image/releases/download/v$version/$name"
+$setup = Join-Path ([IO.Path]::GetTempPath()) $name
+$expected = 'be61f11e8c91dc9d5d5b1aad4d42e494b6ecb04509a2792438627e842510275a'
+
+Invoke-WebRequest -Uri $url -OutFile $setup -UseBasicParsing -ErrorAction Stop
+if ((Get-FileHash -LiteralPath $setup -Algorithm SHA256 -ErrorAction Stop).Hash -ne $expected) {
+    throw 'SHA-256 mismatch. Installation stopped.'
+}
+
+$installer = Start-Process -FilePath $setup -ArgumentList '/S' -Wait -PassThru -ErrorAction Stop
+if ($installer.ExitCode -ne 0) {
+    throw "Installer exited with code $($installer.ExitCode)."
+}
+```
+
+**تحقّق من الإصدار وافتح التطبيق.** بعد التثبيت يُفترض أن ترى `1.3.4` في خانة `DisplayVersion`.
+
+```powershell
+$app = Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Crazy Image' -ErrorAction Stop
+$app | Select-Object DisplayName, DisplayVersion, InstallLocation
+Start-Process -FilePath (Join-Path $app.InstallLocation 'Crazy Image.exe')
+```
+
+البصمة تخص هذه النسخة. عند التحديث استخدم رابط المثبّت وبصمته من [صفحة الإصدار الجديد](https://github.com/hamzah-altargmy/Crazy-Image/releases).
 
 ## نفّذ أول تحويل
 
