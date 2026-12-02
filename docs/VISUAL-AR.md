@@ -1,5 +1,9 @@
 # دليل مجنون الصور المصوّر
 
+العربية · [English](VISUAL-EN.md) · [Français](VISUAL-FR.md) · [Español](VISUAL-ES.md) · [Deutsch](VISUAL-DE.md) · [Türkçe](VISUAL-TR.md) · [Português](VISUAL-PT.md) · [简体中文](VISUAL-ZH.md)
+
+المطوّر · hamz-a11y | الإصدار 1.3.1
+
 ## اختيار المصادر
 
 ### 1 · اتجاه التحويل
@@ -39,6 +43,8 @@
 
 ![5 · مراجعة بطاقات المستندات](../desktop/ui/guide-media/cards.webp)
 
+[▶ 5 · مراجعة بطاقات المستندات (MP4)](../desktop/ui/guide-media/cards.mp4)
+
 ### 6 · ضبط إخراج الصور
 
 1. PDF / Word — كل صفحة من المستند تُحفظ كصورة مستقلة.
@@ -64,6 +70,8 @@
 
 ![8 · ترتيب الصور](../desktop/ui/guide-media/reverse.webp)
 
+[▶ 8 · ترتيب الصور (MP4)](../desktop/ui/guide-media/reverse.mp4)
+
 ### 9 · إنشاء المستند
 
 1. اختر PDF أو Word أو HTML ثم «إنشاء المستند».
@@ -80,6 +88,8 @@
 3. تبقى النتائج المكتملة متاحة عند الإلغاء.
 
 ![10 · متابعة مهام متزامنة](../desktop/ui/guide-media/jobs.webp)
+
+[▶ 10 · متابعة مهام متزامنة (MP4)](../desktop/ui/guide-media/jobs.mp4)
 
 ### 11 · معالجة تعذّر التحويل
 

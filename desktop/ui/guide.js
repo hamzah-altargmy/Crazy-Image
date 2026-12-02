@@ -8,6 +8,7 @@
   const near = new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
       if (isIntersecting && !target.hasAttribute("src")) {
+        target.poster = target.dataset.poster;
         target.src = target.dataset.src;
         target.preload = "metadata";
       } else if (!isIntersecting && !target.paused) target.pause();
@@ -17,6 +18,8 @@
     near.disconnect();
     pauseOthers(null);
     flow.replaceChildren();
+    const [developer, version] = guideCredits[lang];
+    $("guide-about").textContent = developer + " · hamz-a11y   |   " + version + " " + window.crazyImageVersion;
     const numbers = new Intl.NumberFormat(lang);
     guideStarts.forEach((start, groupIndex) => {
       const section = document.createElement("section");
@@ -37,7 +40,9 @@
         }
         const video = document.createElement("video");
         video.controls = video.muted = video.playsInline = true;
-        video.dataset.src = "guide-media/" + guideIds[i] + ".mp4";
+        const asset = guideAsset(lang, guideIds[i]);
+        video.dataset.src = asset + ".mp4";
+        video.dataset.poster = asset + ".webp";
         video.setAttribute("aria-labelledby", title.id);
         video.addEventListener("play", () => pauseOthers(video));
         step.append(title, list, video);

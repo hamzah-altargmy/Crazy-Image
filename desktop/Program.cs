@@ -86,6 +86,9 @@ sealed partial class MainWindow : Form
                 }
                 launchPaths = [];
             };
+            var version = typeof(Program).Assembly.GetName().Version!.ToString(3);
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(
+                $"window.crazyImageVersion = {JsonSerializer.Serialize(version)};");
             core.Navigate(Home);
         }
         catch (Exception error) { MessageBox.Show(error.Message, Text); Close(); }

@@ -168,3 +168,13 @@ function guideDirections(language, index) {
   }
   return Array.from(new Intl.Segmenter(language, {granularity:"sentence"}).segment(body), part => part.segment.trim());
 }
+
+const guideCredits = {
+  ar: ["المطوّر", "الإصدار"], en: ["Developer", "Version"],
+  fr: ["Développeur", "Version"], es: ["Desarrollador", "Versión"],
+  de: ["Entwickler", "Version"], tr: ["Geliştirici", "Sürüm"],
+  pt: ["Desenvolvedor", "Versão"], zh: ["开发者", "版本"],
+};
+function guideAsset(language, id) {
+  return "guide-media/" + (language === "ar" ? "" : language + "/") + id;
+}

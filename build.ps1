@@ -12,8 +12,8 @@ try {
     Copy-Item README.md,docs -Destination $Output -Recurse -Force
     $readme = Join-Path $Output "README.md"
     (Get-Content -Raw $readme).Replace("(desktop/ui/guide-media/", "(ui/guide-media/") | Set-Content -Encoding utf8 $readme
-    foreach ($name in "VISUAL-AR.md", "guide.html") {
-        $guide = Join-Path $Output "docs/$name"
+    foreach ($item in Get-ChildItem (Join-Path $Output "docs") -File | Where-Object { $_.Name -like "VISUAL-*.md" -or $_.Name -like "guide*.html" }) {
+        $guide = $item.FullName
         (Get-Content -Raw $guide).Replace("../desktop/ui/guide-media/", "../ui/guide-media/") | Set-Content -Encoding utf8 $guide
     }
     $lic = Join-Path ([Environment]::GetFolderPath('UserProfile')) '.nuget/packages/microsoft.web.webview2/1.0.4370.26/LICENSE.txt'

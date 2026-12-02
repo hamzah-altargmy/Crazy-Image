@@ -65,7 +65,7 @@ HTML files execute as browser documents in a separate sandboxed browser. They ha
 
 ## Updating the guides
 
-Edit the eight language entries in desktop/ui/guide-content.js. Run the following from the repository root to regenerate the Arabic Markdown and standalone HTML guides, then review both outputs.
+Edit the eight language entries in desktop/ui/guide-content.js. Run the following from the repository root to regenerate the Markdown and standalone HTML guides for all eight languages, then review both outputs.
 
 ```powershell
 node scripts/build-web-guide.cjs

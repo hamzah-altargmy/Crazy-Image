@@ -11,9 +11,9 @@ A Windows x64 desktop app for converting documents into images and combining ima
 3. On Home, choose documents to images or images to document. Add files or folders with the native Windows picker. Ctrl selects separate entries and Shift selects a range. Add more locations by reopening the picker. Review thumbnails and paths before starting.
 4. For documents, select format cards, HTML and Excel modes and PNG or JPEG. For images, use −1 and +1 to arrange PNG, JPEG or BMP sources, then choose PDF, DOCX or standalone HTML. PDF and DOCX creation require LibreOffice.
 5. Name the task and start it. Two tasks run concurrently. Each has its own sources, progress, errors and result action. Outputs are saved in a separate batch under Crazy Image Output at the first selected source root. Home keeps the twelve most recent successful or partially successful batches.
-6. Open **User guide** and scroll through the topics. Each step has written directions and a short silent video. Instructions follow the interface language. Recordings use the Arabic interface and play offline.
+6. Open **User guide** and scroll through the topics. Each step has written directions and a short silent video. Instructions follow the interface language. Preview images and offline videos follow the selected interface language.
 
-[Illustrated web guide in Arabic](guide.html) · [Read the illustrated guide on GitHub](VISUAL-AR.md)
+[Illustrated English guide](guide-en.html) · [Read the illustrated guide on GitHub](VISUAL-EN.md)
 
 | Input | Available output |
 | --- | --- |
