@@ -1,0 +1,28 @@
+@font-face {
+  font-family: Chakra;
+  src: url(fonts/ChakraPetch-Regular.ttf);
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Chakra;
+  src: url(fonts/ChakraPetch-SemiBold.ttf);
+  font-weight: 600 800;
+  font-display: swap;
+}
+:root {
+  font-family: Chakra, "Segoe UI", Tahoma, sans-serif;
+}
+body:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url(atlas.png) center/cover no-repeat;
+}
+@media (min-width: 1100px) {
+  :root {
+    --side: 270px;
+  }
+}

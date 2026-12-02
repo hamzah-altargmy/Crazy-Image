@@ -1,0 +1,107 @@
+/* Keep wheel, touch and keyboard scrolling in every scrollable region. */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+#picker {
+  color: var(--ink);
+  background: #21313e;
+  border: 1px solid var(--frame);
+  width: min(760px, 94vw);
+  padding: 18px;
+  max-height: 90vh;
+  overflow: auto;
+}
+#picker::backdrop {
+  background: #081019c9;
+}
+#picker h2 {
+  color: var(--ink);
+  font-size: 18px;
+  margin: 0;
+}
+#picker header {
+  position: static;
+  background: transparent;
+  height: auto;
+  padding: 0 0 12px;
+  justify-content: space-between;
+}
+.picker-path,
+.picker-tools,
+.picker-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+#location,
+#search-files {
+  min-width: 0;
+  flex: 1;
+  font: inherit;
+  padding: 7px 9px;
+  background: #142430;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+#location {
+  direction: ltr;
+  text-align: start;
+}
+#entries {
+  height: clamp(145px, 36vh, 380px);
+  overflow: auto;
+  border-block: 1px solid var(--line);
+  margin-block: 10px;
+  padding-block: 3px;
+}
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: start;
+  min-height: 36px;
+  padding: 6px 8px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #8d9eaf28;
+  color: inherit;
+}
+.entry small {
+  margin-inline-start: auto;
+  direction: ltr;
+  font:
+    600 12px Chakra,
+    sans-serif;
+}
+.entry bdi {
+  overflow-wrap: anywhere;
+}
+.entry input {
+  accent-color: var(--accent);
+}
+.entry:focus-within,
+.entry:hover {
+  background: #8297a51e;
+}
+.picker-actions {
+  justify-content: flex-end;
+}
+#picker-summary {
+  margin-inline-end: auto;
+  color: var(--muted);
+}
+#supported {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 12px;
+}
+html[data-display="light"] :is(#picker, #location, #search-files) {
+  background: #f4f8fa;
+  color: #172a3a;
+}

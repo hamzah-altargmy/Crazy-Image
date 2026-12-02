@@ -1,0 +1,10 @@
+{
+  ".pdf": "pdf",
+  ".docx": "word",
+  ".xlsx": "excel",
+  ".xls": "excel",
+  ".xlsm": "excel",
+  ".xlsb": "excel",
+  ".htm": "html",
+  ".html": "html"
+}

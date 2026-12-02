@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://preview.crazy-image.invalid; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Crazy Image</title>
+    <link rel="stylesheet" href="hud.css" />
+    <link rel="stylesheet" href="identity.css" />
+    <script src="languages.js" defer></script>
+    <link rel="stylesheet" href="journey.css" />
+    <link rel="stylesheet" href="appearance.css" />
+    <script src="journey-strings.js" defer></script>
+    <script src="gallery.js" defer></script>
+    <script src="picker-strings.js" defer></script>
+    <script src="app.js" defer></script>
+    <script src="appearance.js" defer></script>
+    <link rel="stylesheet" href="picker.css" />
+    <script src="picker.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <button
+        id="menu"
+        aria-expanded="true"
+        aria-controls="sidebar"
+        data-label="menu"
+      >
+        ☰</button
+      ><span class="mark" aria-hidden="true">C</span
+      ><strong id="brand"></strong>
+      <div class="tools">
+        <label for="language" data-t="language"></label
+        ><select id="language"></select>
+      </div>
+    </header>
+    <aside id="sidebar">
+      <small data-t="workspace"></small>
+      <nav>
+        <button data-tab="convert" aria-current="page">
+          <i aria-hidden="true">▦</i><span data-t="convert"></span></button
+        ><button data-tab="activity">
+          <i aria-hidden="true">☷</i><span data-t="activity"></span></button
+        ><button data-tab="results">
+          <i aria-hidden="true">▧</i><span data-t="results"></span></button
+        ><button data-tab="help">
+          <i aria-hidden="true">ⓘ</i><span data-t="help"></span>
+        </button>
+      </nav>
+    </aside>
+    <main>
+      <section class="stats">
+        <article><small data-t="files"></small><b id="total">0</b></article>
+        <article><small data-t="images"></small><b id="images">0</b></article>
+        <article><small data-t="errors"></small><b id="errors">0</b></article>
+      </section>
+      <section id="convert" class="panel">
+        <h1 data-t="convert"></h1>
+        <fieldset id="settings">
+          <legend data-t="source"></legend>
+          <div class="folder">
+            <bdi id="path"></bdi><button id="pick" data-t="pickSource"></button>
+          </div>
+          <h2 data-t="types"></h2>
+          <div class="checks">
+            <label><input type="checkbox" value="pdf" checked /> PDF</label
+            ><label><input type="checkbox" value="html" checked /> HTML</label
+            ><label><input type="checkbox" value="word" checked /> Word</label
+            ><label
+              ><input type="checkbox" value="excel" checked /> Excel</label
+            >
+          </div>
+          <div class="columns">
+            <label
+              >HTML<select id="html">
+                <option value="print" data-t="print"></option>
+                <option value="screen" data-t="screen"></option></select></label
+            ><label
+              >Excel<select id="excel">
+                <option value="sheet" data-t="sheet"></option>
+                <option value="print" data-t="print"></option></select></label
+            ><label
+              ><span data-t="format"></span
+              ><select id="format">
+                <option value="png">PNG</option>
+                <option value="jpg">JPEG</option>
+              </select></label
+            >
+          </div>
+        </fieldset>
+        <footer>
+          <button class="primary" id="run" disabled data-t="run"></button
+          ><button id="open" disabled data-t="open"></button>
+        </footer>
+      </section>
+      <section id="activity" class="panel" hidden>
+        <h1 data-t="activity"></h1>
+        <div id="live" hidden>
+          <div class="process-line">
+            <div id="scanner" aria-hidden="true">
+              <div class="paper"><span></span><span></span><span></span></div>
+              <div class="beam"></div>
+            </div>
+            <div class="current">
+              <small id="phase"></small><bdi id="current-file"></bdi
+              ><span id="fraction"></span>
+            </div>
+          </div>
+          <progress
+            id="meter"
+            data-label="activity"
+            max="1"
+            value="0"
+          ></progress>
+        </div>
+        <p id="empty" data-t="noLog"></p>
+        <ol id="log"></ol>
+      </section>
+      <section id="results" class="panel" hidden>
+        <div class="gallery-title">
+          <h1 data-t="results"></h1>
+          <button id="browse-output" data-t="open" disabled></button>
+        </div>
+        <p id="gallery-empty" data-t="galleryEmpty"></p>
+        <button id="review-errors" hidden data-t="review"></button>
+        <div id="gallery"></div>
+      </section>
+      <section id="help" class="panel" hidden>
+        <h1 data-t="help"></h1>
+        <p data-t="guide"></p>
+        <p data-t="resultHelp"></p>
+      </section>
+      <div class="status">
+        <span class="lamp"></span><span id="status" role="status"></span
+        ><progress
+          data-label="activity"
+          id="progress"
+          value="0"
+          max="1"
+        ></progress>
+      </div>
+    </main>
+    <section id="appearance">
+      <button
+        id="show-appearance"
+        data-label="appearance"
+        aria-expanded="false"
+        aria-controls="appearance-controls"
+      >
+        ☷
+      </button>
+      <div id="appearance-controls">
+        <label
+          ><span data-t="appearance"></span
+          ><select id="display">
+            <option value="dark" data-t="dark"></option>
+            <option value="light" data-t="light"></option></select
+        ></label>
+        <label
+          ><span data-t="accent"></span
+          ><select id="accent">
+            <option value="teal" data-t="teal"></option>
+            <option value="blue" data-t="blue"></option>
+            <option value="amber" data-t="amber"></option></select
+        ></label>
+      </div>
+    </section>
+    <div id="notice" role="status" hidden>
+      <span class="notice-icon" aria-hidden="true"></span>
+      <div>
+        <strong id="notice-title"></strong>
+        <div id="notice-detail"></div>
+      </div>
+      <button id="dismiss" data-label="close">×</button>
+    </div>
+    <dialog id="viewer" aria-labelledby="image-title">
+      <div class="viewer-head">
+        <bdi id="image-title"></bdi
+        ><button id="close-viewer" data-label="close">×</button>
+      </div>
+      <div id="canvas"><img id="large" alt="" /></div>
+      <div class="viewer-nav">
+        <button id="prev" data-t="prev"></button><span id="page-count"></span
+        ><button id="next" data-t="next"></button
+        ><button id="zoom" data-t="zoom"></button>
+      </div>
+    </dialog>
+    <dialog id="picker" aria-labelledby="picker-title">
+      <header>
+        <h2 id="picker-title" data-t="pickSource"></h2>
+        <button id="close-picker" data-label="close">×</button>
+      </header>
+      <form class="picker-path" id="path-form">
+        <button id="parent-dir" type="button" data-label="parent">↑</button>
+        <input
+          id="location"
+          data-label="source"
+          autocomplete="off"
+          spellcheck="false"
+        /><button data-t="go"></button>
+      </form>
+      <div class="picker-tools">
+        <select id="drives" data-label="drives"></select
+        ><input type="search" id="search-files" data-label="search" />
+      </div>
+      <small id="supported"></small>
+      <div id="entries" tabindex="0" data-label="files"></div>
+      <div id="picker-info" role="status"></div>
+      <div class="picker-actions">
+        <span id="picker-summary"></span>
+        <button id="whole-dir" data-t="useFolder"></button
+        ><button
+          id="chosen-files"
+          class="primary"
+          disabled
+          data-t="useFiles"
+        ></button>
+      </div>
+    </dialog>
+  </body>
+</html>
