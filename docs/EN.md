@@ -6,8 +6,8 @@ A Windows x64 desktop app for converting documents into images and combining ima
 
 ## Run the desktop app
 
-1. Download the Windows x64 ZIP from this private repository’s **Releases**. Extract the complete folder into a location you can write to.
-2. Install any missing prerequisites in the table below. Launch **Crazy Image.exe** from the extracted folder.
+1. Run the [Windows x64 installer](https://github.com/hamzah-altargmy/Crazy-Image/releases/download/v1.3.3/Crazy-Image-1.3.3-Setup.exe) and launch Crazy Image from Start. For portable use, download the ZIP from Releases and extract the entire archive.
+2. Install any missing prerequisites in the table below. For the portable edition, launch **Crazy Image.exe** from the extracted folder.
 3. On Home, choose documents to images or images to document. Add files or folders with the native Windows picker. Ctrl selects separate entries and Shift selects a range. Add more locations by reopening the picker. Review thumbnails and paths before starting.
 4. For documents, select format cards, HTML and Excel modes and PNG or JPEG. For images, use −1 and +1 to arrange PNG, JPEG or BMP sources, then choose PDF, DOCX or standalone HTML. PDF and DOCX creation require LibreOffice.
 5. Name the task and start it. Two tasks run concurrently. Each has its own sources, progress, errors and result action. Outputs are saved in a separate batch under Crazy Image Output at the first selected source root. Home keeps the twelve most recent successful or partially successful batches.

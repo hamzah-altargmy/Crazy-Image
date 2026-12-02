@@ -2,7 +2,7 @@
 
 ## التشغيل لأول مرة
 
-نزّل حزمة Windows x64 من قسم Releases في المستودع الخاص. فك الضغط عن المجلد كاملًا ثم افتح **Crazy Image.exe**. يحتاج التطبيق إلى Windows بنواة 64 بت، و.NET 10 Desktop Runtime، وWebView2، وNode.js 22 أو أحدث. لتحويل Word وExcel ثبّت LibreOffice. لتصوير HTML يلزم Microsoft Edge، ولإخراج صفحات الطباعة يلزم Poppler. روابط التثبيت في README. أدوات التحويل متاحة على جهاز التطوير الذي اختُبرت عليه النسخة.
+نزّل [مثبّت Windows x64](https://github.com/hamzah-altargmy/Crazy-Image/releases/download/v1.3.3/Crazy-Image-1.3.3-Setup.exe) وشغّله ثم افتح التطبيق من قائمة ابدأ. للنسخة المحمولة، نزّل ZIP من Releases وفكّ الضغط كاملًا ثم افتح **Crazy Image.exe**. يحتاج التطبيق إلى Windows بنواة 64 بت، و.NET 10 Desktop Runtime، وWebView2، وNode.js 22 أو أحدث. لتحويل Word وExcel ثبّت LibreOffice. لتصوير HTML يلزم Microsoft Edge، ولإخراج صفحات الطباعة يلزم Poppler. روابط التثبيت في README. أدوات التحويل متاحة على جهاز التطوير الذي اختُبرت عليه النسخة.
 
 ## تحويل مجلد
 
