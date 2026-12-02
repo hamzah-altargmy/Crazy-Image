@@ -12,30 +12,32 @@ static class Program
     static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new MainWindow(args.FirstOrDefault()));
+        Application.Run(new MainWindow(args));
     }
 }
 
-sealed class MainWindow : Form
+sealed partial class MainWindow : Form
 {
     private readonly WebView2 view = new() { Dock = DockStyle.Fill };
     private const string Home = "https://crazy-image.invalid/index.html";
     private string? folder, output;
     private readonly PreviewImages previews = new();
-    private bool running;
+    private string[] launchPaths;
+    private readonly ConversionJobs jobs = new();
     private readonly SourceBrowser browser = new();
-    private string[]? selectedFiles;
 
-    public MainWindow(string? initialFolder)
+
+    public MainWindow(string[] initial)
     {
-        if (initialFolder != null && Directory.Exists(initialFolder)) folder = Path.GetFullPath(initialFolder);
+        launchPaths = initial.Where(p => File.Exists(p) || Directory.Exists(p)).Select(Path.GetFullPath).ToArray();
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Text = "Crazy Image | مجنون الصور";
         Size = new Size(1170, 800);
         MinimumSize = new Size(600, 530);
         StartPosition = FormStartPosition.CenterScreen;
         Controls.Add(view);
         Shown += async (_, _) => await Init();
-        FormClosing += (_, e) => { if (running) e.Cancel = true; };
+        FormClosing += (_, e) => { if (jobs.Busy) { e.Cancel = true; Send(new { type = "busyJobs" }); } };
     }
 
     private async Task Init()
@@ -64,9 +66,22 @@ sealed class MainWindow : Form
                     catch { Send(new { type = "fatal" }); }
                 });
             };
-            core.NavigationCompleted += (_, e) =>
+            core.NavigationCompleted += async (_, e) =>
             {
-                if (e.IsSuccess && folder != null) Send(new { type = "folder", path = folder });
+                if (!e.IsSuccess) return;
+                Send(new { type = "fileIcons", icons = new { word = FileTypeIcons.Read(".docx", "Word.Document.12"), excel = FileTypeIcons.Read(".xlsx", "Excel.Sheet.12"), pdf = FileTypeIcons.Read(".pdf") } });
+                PublishRecent();
+                foreach (var group in launchPaths.GroupBy(p => (folders: Directory.Exists(p), images: ImageDocuments.Extensions.Contains(Path.GetExtension(p)))))
+                {
+                    try
+                    {
+                        var rows = await browser.Import(group.ToArray(), group.Key.folders, group.Key.images);
+                        if (rows.Length > 0) folder = rows[0].Root;
+                        if (rows.Length > 0) Send(new { type = "picked", images = group.Key.images, rows = rows.Select(x => new { x.Id, x.Name, x.Kind, x.File, x.Root }), launch = true });
+                    }
+                    catch (IOException) { Send(new { type = "pickError", images = group.Key.images }); }
+                }
+                launchPaths = [];
             };
             core.Navigate(Home);
         }
@@ -82,81 +97,26 @@ sealed class MainWindow : Form
         var data = doc.RootElement;
         switch (data.GetProperty("action").GetString())
         {
-            case "browse" when !running:
-                string? path = data.GetProperty("location").GetString();
-                if (string.IsNullOrWhiteSpace(path)) path = folder ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-                try
-                {
-                    var page = await browser.Read(path);
-                    if (page != null) Send(new { type = "listing", page });
-                }
-                catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
-                { Send(new { type = "browseError" }); }
-                break;
-            case "choose" when !running && browser.Current != null:
-                var names = data.GetProperty("files").Deserialize<string[]>()!;
-                selectedFiles = browser.Select(names);
-                folder = browser.Current.Path;
-                var fileSet = names.ToHashSet(StringComparer.OrdinalIgnoreCase);
-                var selectedKinds = browser.Current.Entries.Where(e => fileSet.Contains(e.Name)).Select(e => e.Kind).Distinct();
-                Send(new { type = "folder", path = folder, count = names.Length, kinds = selectedKinds });
-                break;
+            case "pickNative": await NativePick(data); break;
+            case "thumbnail": await Thumbnail(data); break;
+
+            case "recent": OpenRecent(data); break;
+            case "recentCover": await RecentCover(data); break;
             case "open" when output != null && Directory.Exists(output):
                 Process.Start(new ProcessStartInfo(output) { UseShellExecute = true });
                 break;
-            case "run" when !running && folder != null:
-                await RunBatch(data);
+            case "jobResult":
+                var finished = jobs.Find(data.GetProperty("id").GetString()!);
+                if (finished?.Output != null && finished.Status is "done" or "partial")
+                    ShowResult(finished.Format is "png" or "jpg" ? "images" : finished.Format, finished.Output);
+                break;
+            case "run" or "makeDocument" when !picking:
+                bool reverse = data.GetProperty("action").GetString() == "makeDocument";
+                var selected = browser.Resolve(data.GetProperty("ids"), reverse);
+                await jobs.Start(selected, data, reverse, j => Send(new { type = "job", job = j }),
+                    j => SaveRecent(j.Name, j.Output!, reverse ? j.Format : "images", j.Images, j.Cover));
                 break;
         }
     }
 
-    private async Task RunBatch(JsonElement data)
-    {
-        running = true;
-        output = null;
-        try
-        {
-            var info = new ProcessStartInfo("node.exe")
-            {
-                CreateNoWindow = true,
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardInput = true,
-                StandardInputEncoding = new UTF8Encoding(false),
-                StandardOutputEncoding = Encoding.UTF8,
-                WorkingDirectory = AppContext.BaseDirectory
-            };
-            info.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "engine", "batch.cjs"));
-            var options = JsonSerializer.Serialize(new
-            {
-                root = folder,
-                files = selectedFiles,
-                types = data.GetProperty("types"),
-                format = data.GetProperty("format"),
-                excel = data.GetProperty("excel"),
-                html = data.GetProperty("html")
-            });
-            using var worker = Process.Start(info) ?? throw new InvalidOperationException();
-            await worker.StandardInput.WriteAsync(options);
-            worker.StandardInput.Close();
-            while (await worker.StandardOutput.ReadLineAsync() is string line)
-            {
-                using var doc = JsonDocument.Parse(line);
-                var item = doc.RootElement;
-                if (item.GetProperty("type").GetString() == "output")
-                {
-                    output = item.GetProperty("path").GetString()!;
-                    Send(new { type = "output", path = output, origin = previews.Begin(output) });
-                    continue;
-                }
-                if (item.GetProperty("type").GetString() == "ok")
-                    previews.Register(item);
-                view.CoreWebView2.PostWebMessageAsJson(line);
-            }
-            await worker.WaitForExitAsync();
-            Send(new { type = "done", code = worker.ExitCode });
-        }
-        catch { Send(new { type = "fatal" }); Send(new { type = "done", code = 1 }); }
-        finally { running = false; }
-    }
 }

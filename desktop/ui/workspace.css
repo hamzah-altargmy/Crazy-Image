@@ -1,0 +1,120 @@
+[data-tab="home"] > .stats {
+  display: none;
+}
+body[data-tab="home"] main > .stats,
+body[data-tab="reverse"] main > .stats,
+body[data-tab="home"] .status,
+body[data-tab="reverse"] .status {
+  display: none;
+}
+.brand-icon {
+  width: 30px;
+  height: 30px;
+}
+#home h1 {
+  margin: 0 0 18px;
+}
+.launch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.launch {
+  display: grid;
+  gap: 6px;
+  text-align: start;
+  background: #25404a44;
+}
+.launch-glyph {
+  font-size: 30px;
+  color: var(--accent);
+}
+.launch strong {
+  font-size: 19px;
+}
+.launch small {
+  direction: ltr;
+  text-align: start;
+  color: var(--muted);
+}
+.source-grid,
+#recent-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(158px, 100%), 1fr));
+  gap: 12px;
+}
+.source-grid:not(:empty) {
+  margin: 12px 0 20px;
+  max-height: 48vh;
+  overflow: auto;
+  padding: 3px;
+}
+.pick-actions,
+.card-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#path {
+  min-height: 1em;
+  margin: 6px 0;
+  color: var(--muted);
+}
+.source-card,
+.recent-card {
+  display: grid;
+  gap: 6px;
+  text-align: start;
+  padding: 0 0 8px;
+  min-width: 0;
+  align-content: start;
+  overflow: hidden;
+}
+.source-preview,
+.recent-thumb {
+  display: grid;
+  place-items: center;
+  height: 108px;
+  background: #122430;
+  color: #c7d9df;
+  overflow: hidden;
+}
+.source-preview img,
+.recent-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 0;
+}
+.source-card > :not(.source-preview),
+.recent-card > :not(.recent-thumb) {
+  margin-inline: 8px;
+}
+.source-preview img { object-position: center top; }
+.source-card bdi,
+.recent-card bdi {
+  overflow-wrap: anywhere;
+}
+.card-tools small {
+  margin-inline-end: auto;
+}
+.card-tools button {
+  padding: 1px 7px;
+}
+#doc-status {
+  overflow-wrap: anywhere;
+}
+#home .panel h2 {
+  margin-block-end: 12px;
+}
+@media (max-width: 620px) {
+  .launch-grid {
+    grid-template-columns: 1fr;
+  }
+}
+html[data-display="light"] :is(.source-preview, .recent-thumb) {
+  background: #dce6e9;
+  color: #203342;
+}

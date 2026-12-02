@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://preview.crazy-image.invalid; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src data: 'self' https://preview.crazy-image.invalid; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>Crazy Image</title>
+    <link rel="icon" href="icons/app.ico" />
     <link rel="stylesheet" href="hud.css" />
     <link rel="stylesheet" href="identity.css" />
     <script src="languages.js" defer></script>
@@ -16,10 +17,17 @@
     <script src="journey-strings.js" defer></script>
     <script src="gallery.js" defer></script>
     <script src="picker-strings.js" defer></script>
+    <script src="workspace-strings.js" defer></script>
     <script src="app.js" defer></script>
     <script src="appearance.js" defer></script>
     <link rel="stylesheet" href="picker.css" />
     <script src="picker.js" defer></script>
+    <script src="workspace.js" defer></script>
+    <script src="jobs.js" defer></script>
+    <script src="guide-content.js" defer></script>
+    <script src="guide.js" defer></script>
+    <link rel="stylesheet" href="guide.css" />
+    <link rel="stylesheet" href="types.css"><link rel="stylesheet" href="workspace.css" />
   </head>
   <body>
     <header>
@@ -30,8 +38,9 @@
         data-label="menu"
       >
         ☰</button
-      ><span class="mark" aria-hidden="true">C</span
-      ><strong id="brand"></strong>
+      ><img class="brand-icon" src="icons/icon-32.png" alt="" /><strong
+        id="brand"
+      ></strong>
       <div class="tools">
         <label for="language" data-t="language"></label
         ><select id="language"></select>
@@ -40,14 +49,30 @@
     <aside id="sidebar">
       <small data-t="workspace"></small>
       <nav>
-        <button data-tab="convert" aria-current="page">
-          <i aria-hidden="true">▦</i><span data-t="convert"></span></button
+        <button data-tab="home" aria-current="page">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 11l9-8 9 8 M5 10v11h5v-6h4v6h5V10" /></svg
+          ><span data-t="home"></span></button
+        ><button data-tab="reverse">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 4h12v12H3z M7 12l3-3 3 3 M9 20h12V9" /></svg
+          ><span data-t="reverse"></span></button
+        ><button data-tab="convert">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M5 2h10l4 4v16H5z M14 2v6h5 M8 16l3-3 4 4" /></svg
+          ><span data-t="convert"></span></button
         ><button data-tab="activity">
-          <i aria-hidden="true">☷</i><span data-t="activity"></span></button
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 6h3m4 0h11 M3 12h3m4 0h11 M3 18h3m4 0h11" /></svg
+          ><span data-t="tasks"></span></button
         ><button data-tab="results">
-          <i aria-hidden="true">▧</i><span data-t="results"></span></button
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 4h18v16H3z M5 17l5-6 3 3 3-4 4 5" /></svg
+          ><span data-t="results"></span></button
         ><button data-tab="help">
-          <i aria-hidden="true">ⓘ</i><span data-t="help"></span>
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 2a10 10 0 1 0 .1 0 M12 11v6 M12 7h.01" /></svg
+          ><span data-t="help"></span>
         </button>
       </nav>
     </aside>
@@ -57,22 +82,76 @@
         <article><small data-t="images"></small><b id="images">0</b></article>
         <article><small data-t="errors"></small><b id="errors">0</b></article>
       </section>
-      <section id="convert" class="panel">
+      <section id="home">
+        <h1 data-t="home"></h1>
+        <div class="launch-grid">
+          <button class="launch panel" id="start-forward">
+            <span class="launch-glyph">▧</span><strong data-t="convert"></strong
+            ><small>PDF · HTML · Word · Excel → PNG / JPEG</small></button
+          ><button class="launch panel" id="start-reverse">
+            <span class="launch-glyph">▤</span><strong data-t="reverse"></strong
+            ><small>PNG / JPEG / BMP → PDF · DOCX · HTML</small>
+          </button>
+        </div>
+        <div class="panel">
+          <h2 data-t="recent"></h2>
+          <p id="recent-empty" data-t="emptyRecent"></p>
+          <div id="recent-list"></div>
+        </div>
+      </section>
+      <section id="reverse" class="panel" hidden>
+        <h1 data-t="reverse"></h1>
+        <div class="pick-actions">
+          <button id="image-files" class="source-action">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5" /></svg
+            ><span data-t="addFiles"></span></button
+          ><button id="image-dirs" class="source-action">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 6h6l2 2h10v12H3z M11 14h6m-3-3v6" /></svg
+            ><span data-t="addFolders"></span>
+          </button>
+        </div>
+        <div id="reverse-path" class="path-readout" dir="auto"></div>
+        <label class="job-name"
+          ><span data-t="taskName"></span
+          ><input id="reverse-title" maxlength="80"
+        /></label>
+        <div id="image-list" class="source-grid"></div>
+        <footer>
+          <fieldset id="document-format"><legend data-t="format"></legend><div class="type-cards"><label class="type-card"><input type="radio" name="doc-target" value="pdf" checked><img alt="" data-type-icon="pdf" hidden><strong>PDF</strong><small dir="ltr">.pdf</small></label><label class="type-card"><input type="radio" name="doc-target" value="docx" ><img alt="" data-type-icon="word" hidden><strong>Word</strong><small dir="ltr">.docx</small></label><label class="type-card"><input type="radio" name="doc-target" value="html" ><img alt="" data-type-icon="html" src="icons/html5.png"><strong>HTML</strong><small dir="ltr">.html</small></label></div></fieldset><button
+            id="make-doc"
+            class="primary"
+            data-t="createDoc"
+            disabled
+          ></button
+          ><button id="open-doc" hidden data-t="open"></button>
+        </footer>
+        <p role="status" id="doc-status"></p>
+      </section>
+      <section id="convert" class="panel" hidden>
         <h1 data-t="convert"></h1>
         <fieldset id="settings">
           <legend data-t="source"></legend>
-          <div class="folder">
-            <bdi id="path"></bdi><button id="pick" data-t="pickSource"></button>
+          <div class="pick-actions">
+            <button id="pick" class="source-action">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5" /></svg
+              ><span data-t="addFiles"></span></button
+            ><button id="pick-folders" class="source-action">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M3 6h6l2 2h10v12H3z M11 14h6m-3-3v6" /></svg
+              ><span data-t="addFolders"></span>
+            </button>
           </div>
+          <div id="path" class="path-readout" dir="auto"></div>
+          <label class="job-name"
+            ><span data-t="taskName"></span
+            ><input id="forward-title" maxlength="80"
+          /></label>
+          <div id="source-list" class="source-grid"></div>
           <h2 data-t="types"></h2>
-          <div class="checks">
-            <label><input type="checkbox" value="pdf" checked /> PDF</label
-            ><label><input type="checkbox" value="html" checked /> HTML</label
-            ><label><input type="checkbox" value="word" checked /> Word</label
-            ><label
-              ><input type="checkbox" value="excel" checked /> Excel</label
-            >
-          </div>
+          <div class="checks type-cards"><label class="type-card"><input type="checkbox" value="pdf" checked><img alt="" data-type-icon="pdf" hidden><strong>PDF</strong><small dir="ltr">.pdf</small></label><label class="type-card"><input type="checkbox" value="word" checked><img alt="" data-type-icon="word" hidden><strong>Word</strong><small dir="ltr">.docx</small></label><label class="type-card"><input type="checkbox" value="excel" checked><img alt="" data-type-icon="excel" hidden><strong>Excel</strong><small dir="ltr">.xlsx · .xls · .xlsm · .xlsb</small></label><label class="type-card"><input type="checkbox" value="html" checked><img alt="" data-type-icon="html" src="icons/html5.png"><strong>HTML</strong><small dir="ltr">.html · .htm</small></label></div>
           <div class="columns">
             <label
               >HTML<select id="html">
@@ -97,27 +176,16 @@
         </footer>
       </section>
       <section id="activity" class="panel" hidden>
-        <h1 data-t="activity"></h1>
-        <div id="live" hidden>
-          <div class="process-line">
-            <div id="scanner" aria-hidden="true">
-              <div class="paper"><span></span><span></span><span></span></div>
-              <div class="beam"></div>
-            </div>
-            <div class="current">
-              <small id="phase"></small><bdi id="current-file"></bdi
-              ><span id="fraction"></span>
-            </div>
-          </div>
-          <progress
-            id="meter"
-            data-label="activity"
-            max="1"
-            value="0"
-          ></progress>
+        <div class="job-head">
+          <h1 data-t="tasks"></h1>
+          <button id="new-job" data-t="newTask"></button>
         </div>
-        <p id="empty" data-t="noLog"></p>
-        <ol id="log"></ol>
+        <p id="no-jobs" data-t="noLog"></p>
+        <div id="jobs"></div>
+        <details id="details-log" hidden>
+          <summary data-t="activity"></summary>
+          <ol id="log"></ol>
+        </details>
       </section>
       <section id="results" class="panel" hidden>
         <div class="gallery-title">
@@ -130,8 +198,24 @@
       </section>
       <section id="help" class="panel" hidden>
         <h1 data-t="help"></h1>
-        <p data-t="guide"></p>
-        <p data-t="resultHelp"></p>
+        <div id="guide-toolbar">
+          <label><span id="guide-label"></span><select id="guide-step"></select></label>
+          <button id="guide-prev" data-t="prev"></button>
+          <button id="guide-next" data-t="next"></button>
+        </div>
+        <p id="guide-copy" aria-live="polite"></p>
+        <div class="guide-pair">
+          <figure><figcaption id="guide-image-label"></figcaption>
+            <button id="guide-enlarge"><img id="guide-picture" /></button>
+          </figure>
+          <figure><figcaption id="guide-video-label"></figcaption>
+            <video id="guide-video" controls muted playsinline preload="none"></video>
+          </figure>
+        </div>
+        <dialog id="guide-detail" aria-labelledby="guide-image-label">
+          <button id="guide-close" data-t="close"></button><img id="guide-large" />
+        </dialog>
+
       </section>
       <div class="status">
         <span class="lamp"></span><span id="status" role="status"></span
@@ -156,6 +240,7 @@
         <label
           ><span data-t="appearance"></span
           ><select id="display">
+            <option value="system" data-t="systemTheme"></option>
             <option value="dark" data-t="dark"></option>
             <option value="light" data-t="light"></option></select
         ></label>
@@ -186,38 +271,6 @@
         <button id="prev" data-t="prev"></button><span id="page-count"></span
         ><button id="next" data-t="next"></button
         ><button id="zoom" data-t="zoom"></button>
-      </div>
-    </dialog>
-    <dialog id="picker" aria-labelledby="picker-title">
-      <header>
-        <h2 id="picker-title" data-t="pickSource"></h2>
-        <button id="close-picker" data-label="close">×</button>
-      </header>
-      <form class="picker-path" id="path-form">
-        <button id="parent-dir" type="button" data-label="parent">↑</button>
-        <input
-          id="location"
-          data-label="source"
-          autocomplete="off"
-          spellcheck="false"
-        /><button data-t="go"></button>
-      </form>
-      <div class="picker-tools">
-        <select id="drives" data-label="drives"></select
-        ><input type="search" id="search-files" data-label="search" />
-      </div>
-      <small id="supported"></small>
-      <div id="entries" tabindex="0" data-label="files"></div>
-      <div id="picker-info" role="status"></div>
-      <div class="picker-actions">
-        <span id="picker-summary"></span>
-        <button id="whole-dir" data-t="useFolder"></button
-        ><button
-          id="chosen-files"
-          class="primary"
-          disabled
-          data-t="useFiles"
-        ></button>
       </div>
     </dialog>
   </body>

@@ -19,9 +19,18 @@ for (const key of ["display", "accent"]) {
   const saved = localStorage.getItem(key);
   if (Array.from(field.options).some((option) => option.value === saved))
     field.value = saved;
-  document.documentElement.dataset[key] = field.value;
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  const apply = () =>
+    (document.documentElement.dataset[key] =
+      key === "display" && field.value === "system"
+        ? system.matches
+          ? "dark"
+          : "light"
+        : field.value);
+  apply();
+  if (key === "display") system.addEventListener("change", apply);
   field.onchange = () => {
-    document.documentElement.dataset[key] = field.value;
+    apply();
     localStorage.setItem(key, field.value);
   };
 }

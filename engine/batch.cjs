@@ -38,7 +38,22 @@ async function main() {
     throw Error("INVALID_OPTIONS");
   const root = await fs.realpath(settings.root);
   const files = [];
-  if (settings.files != null) {
+  if (settings.sources != null) {
+    if (!Array.isArray(settings.sources)) throw Error("INVALID_SOURCES");
+    for (const { file, name } of settings.sources) {
+      if (
+        typeof file !== "string" ||
+        !path.isAbsolute(file) ||
+        typeof name !== "string" ||
+        path.isAbsolute(name) ||
+        name.split(/[\\/]/).some((s) => !s || s === ".." || s === ".")
+      )
+        throw Error("INVALID_SOURCE");
+      const kind = kinds[path.extname(file).toLowerCase()];
+      if (kind && settings.types.includes(kind))
+        files.push({ file, kind, name });
+    }
+  } else if (settings.files != null) {
     if (
       !Array.isArray(settings.files) ||
       settings.files.some(
@@ -65,8 +80,8 @@ async function main() {
     path.join(base, new Date().toISOString().replace(/[:.]/g, "-") + "-"),
   );
   emit({ type: "output", path: output });
-  for (const { file, kind } of files) {
-    const name = path.relative(root, file);
+  for (const { file, kind, name: displayName } of files) {
+    const name = displayName ?? path.relative(root, file);
     emit({ type: "file", name });
     try {
       const source = await fs.lstat(file).catch(() => null);

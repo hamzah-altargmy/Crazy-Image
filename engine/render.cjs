@@ -19,13 +19,15 @@ async function installed(name, candidates) {
   }
   return name;
 }
-async function rasterize(pdf, dir, format) {
-  const tool = await installed("pdftoppm.exe", [
+async function poppler() {
+  return installed("pdftoppm.exe", [
     process.env.CRAZY_IMAGE_POPPLER,
     path.join(bundle, "native/poppler/Library/bin/pdftoppm.exe"),
   ]);
+}
+async function rasterize(pdf, dir, format) {
   await run(
-    tool,
+    await poppler(),
     [
       format === "jpg" ? "-jpeg" : "-png",
       "-r",
@@ -61,16 +63,17 @@ async function office(source, dir, kind, sheetMode) {
   );
   return path.join(dir, path.parse(source).name + ".pdf");
 }
-async function html(source, dir, settings) {
-  let automation;
+function automation() {
+  let lib;
   try {
-    automation = require("playwright-core");
+    lib = require("playwright-core");
   } catch {
-    automation = require(
-      path.join(bundle, "node/node_modules/playwright-core"),
-    );
+    lib = require(path.join(bundle, "node/node_modules/playwright-core"));
   }
-  const browser = await automation.chromium.launch({
+  return lib;
+}
+async function html(source, dir, settings) {
+  const browser = await automation().chromium.launch({
     channel: "msedge",
     chromiumSandbox: true,
   });
@@ -133,4 +136,4 @@ async function convert(source, dest, kind, settings) {
     await fs.rm(tmp, { force: true, recursive: true });
   }
 }
-module.exports = { convert };
+module.exports = { convert, office, poppler, automation };

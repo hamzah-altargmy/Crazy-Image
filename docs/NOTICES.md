@@ -7,3 +7,4 @@ Crazy Image contains an independent desktop interface. The HUD design reference 
 - Microsoft WebView2 SDK binaries are distributed under the license in the NuGet package, included in the Windows distribution as WebView2-LICENSE.txt. The WebView2 runtime is installed separately.
 - Playwright Core is distributed under Apache-2.0. The packaged npm dependency includes its license and notices.
 - Microsoft Edge, Node.js, .NET Desktop Runtime, LibreOffice and Poppler are external system prerequisites. Their publishers provide their installers and licensing terms.
+- HTML5 badge by W3C, used unmodified under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). [Original artwork and terms](https://www.w3.org/html/logo/faq.html). Office and PDF icons are obtained from Windows file associations on the local computer.

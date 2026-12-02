@@ -84,3 +84,9 @@ html[data-display="light"] button:hover:enabled {
     transition: none;
   }
 }
+html[data-display="light"] nav button { background: transparent; }
+html[data-display="light"] nav button[aria-current="page"] {
+  background: #c8e0df;
+  color: #11383a;
+  box-shadow: inset 0 -2px #18726b;
+}

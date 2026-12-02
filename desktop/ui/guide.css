@@ -1,0 +1,64 @@
+#guide-toolbar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#guide-toolbar label {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+#guide-step {
+  display: block;
+  width: 100%;
+  margin-block-start: 4px;
+}
+#guide-copy {
+  line-height: 1.7;
+}
+.guide-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+.guide-pair figure {
+  margin: 0;
+  min-width: 0;
+}
+.guide-pair figcaption {
+  margin-block-end: 8px;
+  font-weight: 600;
+}
+#guide-enlarge,
+#guide-video {
+  background: #12202b;
+  width: 100%;
+  display: block;
+  border: 1px solid var(--line);
+  aspect-ratio: 112 / 79;
+  padding: 0;
+  overflow: hidden;
+}
+#guide-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#guide-detail {
+  padding: 10px;
+  max-width: 94vw;
+  background: var(--surface-panel);
+}
+#guide-detail::backdrop {
+  background: #09151ed9;
+}
+#guide-large {
+  max-width: 89vw;
+  max-height: 78vh;
+  display: block;
+  object-fit: contain;
+}
+#guide-close {
+  margin-block-end: 8px;
+}

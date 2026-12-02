@@ -59,7 +59,16 @@ test("language packs contain matching nonempty keys", async () => {
     path.join(__dirname, "../desktop/ui/picker-strings.js"),
     "utf8",
   );
-  const langs = vm.runInNewContext(source + extra + picker + "; messages");
+  const langs = vm.runInNewContext(
+    source +
+      extra +
+      picker +
+      (await fs.readFile(
+        path.join(__dirname, "../desktop/ui/workspace-strings.js"),
+        "utf8",
+      )) +
+      "; messages",
+  );
   assert.equal(Object.keys(langs).length, 8);
   const markup = await fs.readFile(
     path.join(__dirname, "../desktop/ui/index.html"),

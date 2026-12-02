@@ -172,15 +172,6 @@ main {
   padding: calc(var(--top) + 32px) clamp(16px, 3vw, 42px) 30px;
   transition: margin 0.2s ease;
 }
-body.compact main {
-  margin-inline-start: 0;
-}
-body.compact aside {
-  transform: translateX(-101%);
-}
-html[dir="rtl"] body.compact aside {
-  transform: translateX(101%);
-}
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

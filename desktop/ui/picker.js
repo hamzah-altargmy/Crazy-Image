@@ -1,118 +1,163 @@
-let listing = null,
-  shown = 100;
-const selectedNames = new Set();
-function summarizeSelection() {
-  $("chosen-files").disabled = !listing || !selectedNames.size;
-  $("picker-summary").textContent =
-    t("selected") + " · " + selectedNames.size.toLocaleString(lang);
-}
-function browse(location) {
-  listing = null;
-  selectedNames.clear();
-  $("entries").replaceChildren();
-  $("whole-dir").disabled = true;
-  $("parent-dir").disabled = true;
-  $("picker-info").textContent = t("scan");
-  $("location").value = location;
-  summarizeSelection();
-  post("browse", { location });
-}
-function drawEntries() {
-  if (!listing) return;
-  const filter = $("search-files").value.toLocaleLowerCase(lang);
-  const matching = listing.Entries.filter((e) =>
-    e.Name.toLocaleLowerCase(lang).includes(filter),
-  );
-  const list = document.createDocumentFragment();
-  for (const entry of matching.slice(0, shown)) {
-    const row = document.createElement(entry.IsFolder ? "button" : "label");
-    row.className = "entry";
-    if (entry.IsFolder) {
-      const icon = document.createElement("span");
-      icon.textContent = "▸";
-      icon.setAttribute("aria-hidden", "true");
-      row.append(icon);
-      row.onclick = () =>
-        browse(listing.Path.replace(/[\\/]$/, "") + "\\" + entry.Name);
-    } else {
-      const check = document.createElement("input");
-      check.type = "checkbox";
-      check.checked = selectedNames.has(entry.Name);
-      check.onchange = () => {
-        if (check.checked) selectedNames.add(entry.Name);
-        else selectedNames.delete(entry.Name);
-        summarizeSelection();
-      };
-      row.append(check);
+const workspace = {
+  docs: [],
+  images: [],
+  jobs: [],
+  creating: false,
+  picking: false,
+  lastDoc: null,
+};
+const thumbs = new Map(),
+  pending = new Set();
+const observer = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) continue;
+    const id = target.dataset.thumb;
+    observer.unobserve(target);
+    if (!pending.has(id) && !thumbs.has(id)) {
+      pending.add(id);
+      post("thumbnail", { id });
     }
-    const label = document.createElement("bdi");
-    label.textContent = entry.Name;
-    row.append(label);
-    if (!entry.IsFolder) {
-      const ext = document.createElement("small");
-      ext.textContent = entry.Name.split(".").pop().toUpperCase();
-      row.append(ext);
-    }
-    list.append(row);
   }
-  if (matching.length > shown) {
-    const more = document.createElement("button");
-    more.textContent = t("more");
-    more.onclick = () => {
-      shown += 100;
-      drawEntries();
-    };
-    list.append(more);
-  }
-  $("entries").replaceChildren(list);
-  $("picker-info").textContent = matching.length ? "" : t("noMatches");
-}
-$("pick").onclick = () => {
-  $("picker").showModal();
-  $("search-files").placeholder = t("search");
-  $("supported").textContent =
-    "PDF · DOCX · HTML · HTM · XLSX · XLS · XLSM · XLSB";
-  browse(state.folder);
-};
-$("close-picker").onclick = () => $("picker").close();
-$("parent-dir").onclick = () => {
-  if (listing?.Parent) browse(listing.Parent);
-};
-$("path-form").onsubmit = (e) => {
-  e.preventDefault();
-  browse($("location").value.trim());
-};
-$("drives").onchange = (e) => {
-  if (e.target.value) browse(e.target.value);
-};
-$("search-files").oninput = () => {
-  shown = 100;
-  drawEntries();
-};
-$("whole-dir").onclick = () => post("choose", { files: [] });
-$("chosen-files").onclick = () => post("choose", { files: [...selectedNames] });
-window.chrome?.webview?.addEventListener("message", ({ data: e }) => {
-  if (!$("picker").open) return;
-  if (e.type === "folder") {
-    $("picker").close();
-    return;
-  }
-  if (e.type === "browseError") {
-    $("picker-info").textContent = t("browseError");
-    return;
-  }
-  if (e.type !== "listing") return;
-  listing = e.page;
-  shown = 100;
-  selectedNames.clear();
-  $("search-files").value = "";
-  $("location").value = listing.Path;
-  $("drives").replaceChildren(
-    new Option(t("drives"), ""),
-    ...listing.Drives.map((d) => new Option(d, d)),
-  );
-  $("parent-dir").disabled = !listing.Parent;
-  $("whole-dir").disabled = false;
-  drawEntries();
-  summarizeSelection();
 });
+function button(text, key, handler) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = text;
+  b.setAttribute("aria-label", t(key));
+  b.title = t(key);
+  b.onclick = handler;
+  return b;
+}
+const shown = { docs: 24, images: 24 };
+function drawSources(which) {
+  const items = workspace[which],
+    box = $(which === "docs" ? "source-list" : "image-list");
+  box.querySelectorAll("[data-thumb]").forEach((el) => observer.unobserve(el));
+  box.replaceChildren();
+  items.slice(0, shown[which]).forEach((item, index) => {
+    const card = document.createElement("article");
+    card.className = "source-card";
+    card.title = item.File;
+    const figure = document.createElement("div");
+    figure.className = "source-preview";
+    figure.dataset.thumb = item.Id;
+    const pic = thumbs.get(item.Id);
+    if (pic) {
+      const img = new Image();
+      img.alt = "";
+      img.src = pic;
+      figure.append(img);
+    } else if (thumbs.has(item.Id)) {
+      figure.textContent = t("noPreview");
+    } else {
+      figure.textContent = "…";
+      observer.observe(figure);
+    }
+    const name = document.createElement("bdi");
+    name.textContent = item.Name;
+    const tools = document.createElement("div");
+    tools.className = "card-tools";
+    const order = document.createElement("small");
+    order.textContent =
+      which === "images"
+        ? String(index + 1)
+        : item.Name.split(".").pop().toUpperCase();
+    tools.append(order);
+    const move = (delta) => {
+      [items[index], items[index + delta]] = [
+        items[index + delta],
+        items[index],
+      ];
+      drawSources(which);
+    };
+    if (which === "images") {
+      for (const [delta, label, sign] of [
+        [-1, "earlier", "−1"],
+        [1, "later", "+1"],
+      ]) {
+        const b = button(sign, label, () => move(delta));
+        b.disabled =
+          index + delta < 0 ||
+          index + delta >= items.length ||
+          workspace.creating;
+        tools.append(b);
+      }
+    }
+    const remove = button("×", "remove", () => {
+      items.splice(index, 1);
+      drawSources(which);
+      syncWorkspace();
+    });
+    remove.disabled = workspace.creating || state.busy;
+    tools.append(remove);
+    card.append(figure, name, tools);
+    box.append(card);
+  });
+  if (items.length > shown[which])
+    box.append(
+      button(t("more"), "more", () => {
+        shown[which] += 24;
+        drawSources(which);
+      }),
+    );
+}
+function syncWorkspace() {
+  const locked = workspace.picking;
+  for (const id of ["pick", "pick-folders", "image-files", "image-dirs"])
+    $(id).disabled = locked;
+  $("run").disabled =
+    locked ||
+    !workspace.docs.some((d) =>
+      checks.some((c) => c.checked && d.Kind === c.value),
+    );
+  $("make-doc").disabled = locked || !workspace.images.length;
+  $("document-format").disabled = locked;
+  for (const [which, id] of [
+    ["docs", "path"],
+    ["images", "reverse-path"],
+  ]) {
+    const paths = [...new Set(workspace[which].map((item) => item.Root))];
+    const field = $(id);
+    field.textContent = paths.length ? paths.join("\n") : t("choose");
+    field.title = field.textContent;
+  }
+}
+function pickNative(images, folders) {
+  workspace.picking = true;
+  syncWorkspace();
+  post("pickNative", { images, folders });
+}
+$("pick").onclick = () => pickNative(false, false);
+$("pick-folders").onclick = () => pickNative(false, true);
+$("image-files").onclick = () => pickNative(true, false);
+$("image-dirs").onclick = () => pickNative(true, true);
+function picked(e) {
+  workspace.picking = false;
+  const which = e.images ? "images" : "docs",
+    items = workspace[which],
+    known = new Set(items.map((i) => i.Id));
+  for (const row of e.rows)
+    if (!known.has(row.Id)) {
+      items.push(row);
+      known.add(row.Id);
+    }
+  if (e.launch && e.rows.length)
+    document
+      .querySelector(e.images ? '[data-tab="reverse"]' : '[data-tab="convert"]')
+      .click();
+  drawSources(which);
+  syncWorkspace();
+}
+function receiveThumb(e) {
+  pending.delete(e.id);
+  thumbs.set(e.id, e.src);
+  for (const el of document.querySelectorAll('[data-thumb="' + e.id + '"]')) {
+    el.replaceChildren();
+    if (e.src) {
+      const img = new Image();
+      img.alt = "";
+      img.src = e.src;
+      el.append(img);
+    } else el.textContent = t("noPreview");
+  }
+}

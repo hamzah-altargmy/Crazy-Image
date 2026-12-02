@@ -15,11 +15,11 @@ The build restores the pinned Microsoft WebView2 SDK and npm lockfile. It publis
 
 ## Execution path
 
-1. Program.cs creates the native window and an isolated WebView2 profile in LocalAppData. The desktop owns the source location and selection from the in-app source browser.
+1. Program.cs creates the native window and an isolated WebView2 profile in LocalAppData. The desktop owns the source location and selection from native Windows multi-select dialogs.
 2. The local web view sends typed action names for folder selection, conversion and opening results. Only the mapped local UI origin is accepted. New windows, external navigation and host-object access are disabled.
 3. The host passes options as JSON through the worker standard input in UTF-8. The worker owns discovery, selects a dedicated batch destination and emits newline-delimited JSON progress events. The UI renders filenames using textContent. Source documents are never loaded into the desktop UI.
 4. engine/render.cjs delegates HTML to an isolated Edge browser, spreadsheets and Word files to a temporary LibreOffice profile, and rasterization to Poppler. It stages the complete image set before renaming its directory into place.
-5. The desktop receives scan, file, output, ok, failed, fatal and done events. The activity view retains per-file results for the current batch. One batch per window runs at a time.
+5. The desktop receives scan, file, output, ok, failed, fatal and done events. The activity view retains per-file results for the current batch. ConversionJobs schedules two independent tasks concurrently. ImageDocuments creates reverse outputs. RecentJobs persists result metadata. Set CRAZY_IMAGE_PROFILE_DIRECTORY to isolate history during tests and WEBVIEW2_USER_DATA_FOLDER to isolate the browser profile.
 
 ## Source map
 
@@ -30,7 +30,7 @@ The build restores the pinned Microsoft WebView2 SDK and npm lockfile. It publis
 | desktop/PreviewImages.cs | Read access for generated image previews |
 | desktop/ui/index.html, hud.css | Semantic controls, adaptive layout, RTL and visual states |
 | desktop/ui/app.js | View state, event handling and localized status updates |
-| desktop/ui/languages.js | Eight localized interface and help dictionaries |
+| desktop/ui/languages.js | Eight interface dictionaries; guide-content.js holds the illustrated walkthrough translations |
 | engine/batch.cjs | Argument validation, recursive discovery, unique outputs and progress |
 | engine/render.cjs | Per-format export and temporary-file lifecycle |
 | tests/batch.test.cjs | Empty scan, prior outputs, lock files, invalid options and translation keys |
