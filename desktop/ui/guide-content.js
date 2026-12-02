@@ -178,3 +178,14 @@ const guideCredits = {
 function guideAsset(language, id) {
   return "guide-media/" + (language === "ar" ? "" : language + "/") + id;
 }
+
+const guideIntroduction = {
+  ar: ["عن مجنون الصور", "مجنون الصور مساعد مكتبي لتحويل المستندات والصور. لتسريع تصميم واجهة بمساعدة الذكاء الاصطناعي، حوّل نماذج المشروع أو جداوله إلى صور، ثم اختر الصفحات المهمة وأرفقها بطلبك إلى الوكيل. حدّد العناصر التي تريد الاسترشاد بها، مثل ترتيب الحقول أو شكل الجدول. أنت تختار الصور وترسلها بنفسك.", "رخصة البرنامج"],
+  en: ["About Crazy Image", "Crazy Image is a desktop assistant for converting documents and images. To give an AI design agent a visual reference, convert project forms or sheets to images and attach the relevant pages to your prompt. Point out what to preserve, such as field order or table layout. You choose and share the images yourself.", "Software license"],
+  fr: ["À propos de Crazy Image", "Cet assistant de bureau convertit documents et images. Pour guider un agent de conception IA, convertissez vos formulaires ou tableaux en images et joignez les pages utiles à votre demande. Précisez les éléments à conserver, par exemple l’ordre des champs. Vous choisissez et partagez vous-même les images.", "Licence du logiciel"],
+  es: ["Acerca de Crazy Image", "Este asistente de escritorio convierte documentos e imágenes. Para orientar a un agente de diseño con IA, convierte los formularios o tablas del proyecto en imágenes y adjunta las páginas pertinentes a tu petición. Indica qué conservar, como el orden de los campos. Tú eliges y compartes las imágenes.", "Licencia del programa"],
+  de: ["Über Crazy Image", "Dieser Desktop-Assistent konvertiert Dokumente und Bilder. Wandeln Sie Projektformulare oder Tabellen in Bilder um und fügen Sie die passenden Seiten Ihrer Anfrage an einen KI-Designagenten bei. Geben Sie an, was erhalten bleiben soll, etwa die Feldreihenfolge. Sie wählen die Bilder aus und teilen sie selbst.", "Softwarelizenz"],
+  tr: ["Crazy Image hakkında", "Bu masaüstü yardımcısı belgeleri ve görüntüleri dönüştürür. Bir yapay zekâ tasarım aracına görsel örnek vermek için proje formlarını veya tablolarını görüntüye dönüştürüp ilgili sayfaları isteğinize ekleyin. Alan sırası gibi korunacak ayrıntıları belirtin. Görüntüleri siz seçer ve paylaşırsınız.", "Yazılım lisansı"],
+  pt: ["Sobre o Crazy Image", "Este assistente de computador converte documentos e imagens. Para orientar um agente de design com IA, converta formulários ou tabelas do projeto em imagens e anexe as páginas relevantes ao pedido. Indique o que pretende preservar, como a ordem dos campos. É você quem escolhe e partilha as imagens.", "Licença do programa"],
+  zh: ["关于 Crazy Image", "这款桌面助手可以转换文档和图片。要为 AI 设计智能体提供视觉参考，可将项目表单或工作表转为图片，挑选相关页面并附在提示词中。说明需要保留哪些细节，例如字段顺序或表格布局。由你选择和分享图片。", "软件许可证"],
+};

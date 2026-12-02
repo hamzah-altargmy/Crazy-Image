@@ -5,3 +5,8 @@
 .guide-step h3 { margin-block: 0 .4rem; }
 .guide-step ol { margin-block: 0 .8rem; padding-inline-start: 1.8rem; line-height: 1.75; }
 .guide-step video { display: block; width: 100%; max-height: 60vh; aspect-ratio: 112 / 79; background: #15232e; }
+
+#about-description { max-inline-size: 70ch; line-height: 1.7; }
+#guide-about a, #project-license summary { color: var(--ink); text-decoration: underline; }
+#project-license summary { cursor: pointer; }
+#project-license pre { white-space: pre-wrap; overflow-wrap: anywhere; max-inline-size: 78ch; text-align: start; }

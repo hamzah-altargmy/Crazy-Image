@@ -3,7 +3,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const root = path.join(__dirname, "..");
 const source = fs.readFileSync(path.join(root, "desktop/ui/guide-content.js"), "utf8");
-const guide = vm.runInNewContext(source + ";({guideIds,guideContent,guideStarts,guideTopics,guideDirections,guideAsset,guideCredits})");
+const guide = vm.runInNewContext(source + ";({guideIds,guideContent,guideStarts,guideTopics,guideDirections,guideAsset,guideCredits,guideIntroduction})");
 const {version} = require("../package.json");
 const languages = {
   ar: ["العربية","دليل مجنون الصور المصوّر"], en: ["English","Crazy Image illustrated guide"],
@@ -21,9 +21,10 @@ for (const [lang, [, title]] of Object.entries(languages)) {
   markdown.push(links.map(([code,[name]])=>code === lang ? name : "["+name+"]("+mdName(code)+")").join(" · "));
   html.push("<nav>"+links.map(([code,[name]])=>code === lang ? name : '<a lang="'+code+'" href="'+htmlName(code)+'">'+name+'</a>').join(" · ")+"</nav>");
   const [developer, release] = guide.guideCredits[lang];
-  const credits = developer+" · hamz-a11y | "+release+" "+version;
-  html.push("<p>"+credits+"</p>");
-  markdown.push(credits);
+  const [about, description, license] = guide.guideIntroduction[lang];
+  const profile = "https://github.com/hamz-a11y";
+  html.push("<h2>"+escape(about)+"</h2><p>"+escape(description)+"</p><p>"+developer+' · <a href="'+profile+'">hamz-a11y</a> · '+release+" "+version+' · <a href="../LICENSE">'+license+" (MIT)</a></p>");
+  markdown.push("## "+about, description, developer+" · [hamz-a11y]("+profile+") · "+release+" "+version+" · ["+license+" (MIT)](../LICENSE)");
   guide.guideStarts.forEach((start, group) => {
     const topic = guide.guideTopics[lang][group];
     html.push("<section><h2>" + escape(topic) + "</h2>");

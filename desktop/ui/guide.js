@@ -19,7 +19,12 @@
     pauseOthers(null);
     flow.replaceChildren();
     const [developer, version] = guideCredits[lang];
-    $("guide-about").textContent = developer + " · hamz-a11y   |   " + version + " " + window.crazyImageVersion;
+    const [heading, description, license] = guideIntroduction[lang];
+    $("about-heading").textContent = heading;
+    $("about-description").textContent = description;
+    $("developer-label").textContent = developer;
+    $("version-label").textContent = version + " " + window.crazyImageVersion;
+    $("project-license").querySelector("summary").textContent = license + " · MIT";
     const numbers = new Intl.NumberFormat(lang);
     guideStarts.forEach((start, groupIndex) => {
       const section = document.createElement("section");
@@ -55,6 +60,17 @@
   $("language").addEventListener("change", render);
   document.querySelector("nav").addEventListener("click", () => {
     if ($("help").hidden) pauseOthers(null);
+  });
+  $("project-license").addEventListener("toggle", async (event) => {
+    const panel = event.currentTarget, body = panel.querySelector("pre");
+    if (!panel.open || body.textContent.startsWith("MIT License")) return;
+    try {
+      const response = await fetch("project-license.txt");
+      if (!response.ok) throw new Error();
+      body.textContent = await response.text();
+    } catch {
+      body.textContent = "LICENSE · https://github.com/hamz-a11y/Crazy-Image/blob/main/LICENSE";
+    }
   });
   render();
 })();

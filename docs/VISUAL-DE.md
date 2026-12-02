@@ -2,7 +2,11 @@
 
 [العربية](VISUAL-AR.md) · [English](VISUAL-EN.md) · [Français](VISUAL-FR.md) · [Español](VISUAL-ES.md) · Deutsch · [Türkçe](VISUAL-TR.md) · [Português](VISUAL-PT.md) · [简体中文](VISUAL-ZH.md)
 
-Entwickler · hamz-a11y | Version 1.3.1
+## Über Crazy Image
+
+Dieser Desktop-Assistent konvertiert Dokumente und Bilder. Wandeln Sie Projektformulare oder Tabellen in Bilder um und fügen Sie die passenden Seiten Ihrer Anfrage an einen KI-Designagenten bei. Geben Sie an, was erhalten bleiben soll, etwa die Feldreihenfolge. Sie wählen die Bilder aus und teilen sie selbst.
+
+Entwickler · [hamz-a11y](https://github.com/hamz-a11y) · Version 1.3.2 · [Softwarelizenz (MIT)](../LICENSE)
 
 ## Quellen auswählen
 

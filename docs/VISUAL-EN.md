@@ -2,7 +2,11 @@
 
 [العربية](VISUAL-AR.md) · English · [Français](VISUAL-FR.md) · [Español](VISUAL-ES.md) · [Deutsch](VISUAL-DE.md) · [Türkçe](VISUAL-TR.md) · [Português](VISUAL-PT.md) · [简体中文](VISUAL-ZH.md)
 
-Developer · hamz-a11y | Version 1.3.1
+## About Crazy Image
+
+Crazy Image is a desktop assistant for converting documents and images. To give an AI design agent a visual reference, convert project forms or sheets to images and attach the relevant pages to your prompt. Point out what to preserve, such as field order or table layout. You choose and share the images yourself.
+
+Developer · [hamz-a11y](https://github.com/hamz-a11y) · Version 1.3.2 · [Software license (MIT)](../LICENSE)
 
 ## Choose sources
 

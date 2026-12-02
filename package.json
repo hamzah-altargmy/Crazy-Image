@@ -1,6 +1,8 @@
 {
   "name": "crazy-image",
-  "version": "1.3.1",
+  "version": "1.3.2",
+  "license": "MIT",
+  "author": "hamz-a11y (https://github.com/hamz-a11y)",
   "private": true,
   "engines": {
     "node": ">=22"

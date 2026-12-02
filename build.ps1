@@ -9,7 +9,7 @@ try {
     Copy-Item package.json,package-lock.json -Destination $Output
     npm.cmd ci --prefix $Output --omit=dev --ignore-scripts --no-fund --no-audit
     if ($LASTEXITCODE) { throw 'HTML engine installation failed' }
-    Copy-Item README.md,docs -Destination $Output -Recurse -Force
+    Copy-Item README.md,LICENSE,docs -Destination $Output -Recurse -Force
     $readme = Join-Path $Output "README.md"
     (Get-Content -Raw $readme).Replace("(desktop/ui/guide-media/", "(ui/guide-media/") | Set-Content -Encoding utf8 $readme
     foreach ($item in Get-ChildItem (Join-Path $Output "docs") -File | Where-Object { $_.Name -like "VISUAL-*.md" -or $_.Name -like "guide*.html" }) {

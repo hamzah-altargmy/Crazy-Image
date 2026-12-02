@@ -2,7 +2,11 @@
 
 [العربية](VISUAL-AR.md) · [English](VISUAL-EN.md) · [Français](VISUAL-FR.md) · Español · [Deutsch](VISUAL-DE.md) · [Türkçe](VISUAL-TR.md) · [Português](VISUAL-PT.md) · [简体中文](VISUAL-ZH.md)
 
-Desarrollador · hamz-a11y | Versión 1.3.1
+## Acerca de Crazy Image
+
+Este asistente de escritorio convierte documentos e imágenes. Para orientar a un agente de diseño con IA, convierte los formularios o tablas del proyecto en imágenes y adjunta las páginas pertinentes a tu petición. Indica qué conservar, como el orden de los campos. Tú eliges y compartes las imágenes.
+
+Desarrollador · [hamz-a11y](https://github.com/hamz-a11y) · Versión 1.3.2 · [Licencia del programa (MIT)](../LICENSE)
 
 ## Elegir fuentes
 

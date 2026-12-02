@@ -2,7 +2,11 @@
 
 [العربية](VISUAL-AR.md) · [English](VISUAL-EN.md) · [Français](VISUAL-FR.md) · [Español](VISUAL-ES.md) · [Deutsch](VISUAL-DE.md) · Türkçe · [Português](VISUAL-PT.md) · [简体中文](VISUAL-ZH.md)
 
-Geliştirici · hamz-a11y | Sürüm 1.3.1
+## Crazy Image hakkında
+
+Bu masaüstü yardımcısı belgeleri ve görüntüleri dönüştürür. Bir yapay zekâ tasarım aracına görsel örnek vermek için proje formlarını veya tablolarını görüntüye dönüştürüp ilgili sayfaları isteğinize ekleyin. Alan sırası gibi korunacak ayrıntıları belirtin. Görüntüleri siz seçer ve paylaşırsınız.
+
+Geliştirici · [hamz-a11y](https://github.com/hamz-a11y) · Sürüm 1.3.2 · [Yazılım lisansı (MIT)](../LICENSE)
 
 ## Kaynak seçimi
 

@@ -56,7 +56,16 @@ sealed partial class MainWindow : Form
             core.Settings.AreHostObjectsAllowed = false;
             core.Settings.AreDevToolsEnabled = false;
             core.Settings.AreDefaultContextMenusEnabled = false;
-            core.NavigationStarting += (_, e) => e.Cancel = e.Uri != Home;
+            core.NavigationStarting += (_, e) =>
+            {
+                e.Cancel = e.Uri != Home;
+                const string profileUrl = "https://github.com/hamz-a11y";
+                if (e.Uri == profileUrl && e.IsUserInitiated && core.Source == Home)
+                {
+                    try { Process.Start(new ProcessStartInfo(profileUrl) { UseShellExecute = true }); }
+                    catch (System.ComponentModel.Win32Exception) { MessageBox.Show(this, profileUrl, Text, MessageBoxButtons.OK, MessageBoxIcon.Information); }
+                }
+            };
             core.NewWindowRequested += (_, e) => e.Handled = true;
             core.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
             core.WebMessageReceived += (_, e) =>
