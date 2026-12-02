@@ -6,6 +6,7 @@ sealed partial class MainWindow
 {
     private readonly RecentJobs history = new();
     private bool picking;
+    private readonly SourceInspection inspection = new();
     private void PublishRecent() => Send(new { type = "history", jobs = history.List().Select(x => new { x.Id, x.Name, x.Kind, x.Count, x.Time }) });
     private void SaveRecent(string name, string path, string kind, int count, string? cover)
     {
@@ -21,7 +22,7 @@ sealed partial class MainWindow
         {
             var rows = await browser.Pick(this, req.GetProperty("folders").GetBoolean(), images, folder);
             if (rows.Length > 0) folder = rows[0].Root;
-            Send(new { type = "picked", images, rows = rows.Select(e => new { e.Id, e.Name, e.Kind, e.File, e.Root }) });
+            Send(new { type = "picked", folders = req.GetProperty("folders").GetBoolean(), images, rows = rows.Select(e => new { e.Id, e.Name, e.Kind, e.File, e.Root }) });
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Send(new { type = "pickError", images }); }
         finally { picking = false; }

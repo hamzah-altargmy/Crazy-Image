@@ -7,18 +7,23 @@ namespace CrazyImage;
 static class Thumbnails
 {
     private static readonly SemaphoreSlim slots = new(2);
+    private static readonly SemaphoreSlim workbookSlots = new(2);
     private static readonly Dictionary<string, string> cache = new();
     public static async Task<string?> Get(string path, string kind, Func<bool> active)
     {
-        await slots.WaitAsync();
+        var queue = kind == "excel" ? workbookSlots : slots;
+        await queue.WaitAsync();
         try
         {
             if (!active()) return null;
             var info = new FileInfo(path);
             var key = $"{path}|{info.Length}|{info.LastWriteTimeUtc.Ticks}";
             if (cache.TryGetValue(key, out var hit)) return hit;
+            if (kind == "excel" && await Task.Run(() => WorkbookPreview.Read(path) ?? SheetCard.Read(path)) is string embedded)
+                return Remember(key, embedded);
             string data;
             if (kind == "image") data = await Task.Run(() => ImageThumb(path));
+            else if (kind == "html") data = await HtmlThumbnails.Render(path);
             else
             {
                 var start = new ProcessStartInfo("node.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true };
@@ -33,12 +38,17 @@ static class Thumbnails
                 data = await text;
             }
             if (data.Length == 0 || data.Length > 1200000) return null;
-            if (cache.Count >= 96) cache.Remove(cache.Keys.First());
-            return cache[key] = "data:image/jpeg;base64," + data;
+            return Remember(key, "data:image/jpeg;base64," + data);
         }
         catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or OutOfMemoryException) { return null; }
-        finally { slots.Release(); }
+        finally { queue.Release(); }
     }
+    private static string Remember(string key, string value)
+    {
+        if (cache.Count >= 96) cache.Remove(cache.Keys.First());
+        return cache[key] = value;
+    }
+
     internal static void Orient(Image im)
     {
         if (!im.PropertyIdList.Contains(274)) return;

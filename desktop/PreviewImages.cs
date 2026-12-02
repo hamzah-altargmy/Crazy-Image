@@ -3,9 +3,9 @@ using Microsoft.Web.WebView2.Core;
 
 namespace CrazyImage;
 
-sealed class PreviewImages
+sealed class PreviewImages(string scope = "results")
 {
-    private const string Base = "https://preview.crazy-image.invalid/";
+    private readonly string Base = "https://preview.crazy-image.invalid/" + scope + "/";
     private readonly Dictionary<string, string> allowlist = new(StringComparer.Ordinal);
     private string batchUrl = "";
     private string root = "";
@@ -33,6 +33,18 @@ sealed class PreviewImages
         }
     }
 
+    public string[] SetFiles(string[] files)
+    {
+        allowlist.Clear();
+        var prefix = Base + Guid.NewGuid().ToString("N") + "/";
+        return files.Select((file, index) =>
+        {
+            var url = prefix + index;
+            allowlist[url] = file;
+            return url;
+        }).ToArray();
+    }
+
     public void Attach(CoreWebView2 core)
     {
         core.AddWebResourceRequestedFilter(Base + "*", CoreWebView2WebResourceContext.Image);
@@ -44,7 +56,7 @@ sealed class PreviewImages
                 try
                 {
                     var stream = File.OpenRead(file);
-                    var mime = file.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? "image/png" : "image/jpeg";
+                    var mime = Path.GetExtension(file).ToLowerInvariant() switch { ".png" => "image/png", ".bmp" => "image/bmp", _ => "image/jpeg" };
                     e.Response = core.Environment.CreateWebResourceResponse(stream, 200, "OK",
                         "Content-Type: " + mime + "\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff");
                     return;

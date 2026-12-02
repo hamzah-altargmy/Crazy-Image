@@ -189,3 +189,27 @@ body.compact nav button[aria-current="page"] {
     animation: none;
   }
 }
+.job-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.job-actions button[hidden],.job-issues[hidden] { display: none; }
+.job-meter { position: relative; display: grid; align-items: center; overflow: hidden; }
+.job-meter i { display: none; }
+.job-card[data-status="working"] .job-meter i {
+  display: block; position: absolute; inset-block: 0; left: -24%; width: 24%; pointer-events: none;
+  background: linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 70%,transparent),transparent);
+  animation: job-pulse 1.9s ease-in-out infinite;
+}
+@keyframes job-pulse { to { left: 100%; } }
+.job-issues { --issue: #ffaaaa; border-inline-start: 3px solid var(--issue); background: #6f24342f; padding: 10px 12px; }
+html[data-display="light"] .job-issues { --issue: #9d2438; background: #fff1f1; }
+.job-issues h3 { color: var(--issue); font-size: 1rem; margin: 0 0 4px; }
+.job-issues ul { list-style: none; margin: 0; padding: 0; }
+.job-issues li + li { border-block-start: 1px solid var(--line-soft); }
+.job-issues summary { padding-block: 6px; cursor: pointer; }
+.job-issues summary bdi { font-weight: 600; overflow-wrap: anywhere; }
+.job-issues summary span { display: block; color: var(--issue); font-size: .92em; }
+.job-issues details > :is(bdi,code) { display: block; overflow-wrap: anywhere; user-select: text; }
+.job-card:is([data-status="failed"],[data-status="partial"]) .job-head small { color: #ffaaaa; }
+html[data-display="light"] .job-card:is([data-status="failed"],[data-status="partial"]) .job-head small { color: #9d2438; }
+@media (prefers-reduced-motion: reduce) {
+  .job-card[data-status="working"] .job-meter i { display: none; }
+}

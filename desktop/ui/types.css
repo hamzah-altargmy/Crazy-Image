@@ -47,18 +47,20 @@
   width: 18px;
   height: 18px;
 }
-.type-card:has(input:checked) {
-  border-color: var(--accent);
-  box-shadow: inset 0 -2px var(--accent);
-  background: color-mix(in srgb, var(--surface-input) 91%, var(--accent));
+:root { --active-edge: var(--accent); }
+html[data-display="light"] { --active-edge: #00776e; }
+.type-card:hover,
+.type-card:has(input:checked),
+.type-card:has(input:focus-visible) {
+  border-color: var(--active-edge);
+  background: color-mix(in srgb, var(--surface-input) 90%, var(--active-edge));
 }
-.type-card:focus-within {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+.type-card:has(input:focus-visible),
+:is(button, select, input:not([type="checkbox"], [type="radio"])):focus-visible {
+  outline: 2px solid var(--active-edge);
+  outline-offset: -2px;
 }
-.type-card:hover {
-  border-color: var(--accent);
-}
+.type-card input:focus-visible { outline: none; }
 #document-format {
   flex: 1 1 100%;
 }

@@ -88,12 +88,53 @@ body[data-tab="reverse"] .status {
   object-fit: cover;
   min-height: 0;
 }
-.source-card > :not(.source-preview),
+.source-card > :is(.source-caption, .card-tools),
 .recent-card > :not(.recent-thumb) {
   margin-inline: 8px;
 }
 .source-preview img { object-position: center top; }
-.source-card bdi,
+.source-card { position: relative; }
+.source-caption {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 25px;
+  min-width: 0;
+}
+.source-kind {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+}
+.source-kind:has(img:not([hidden])) { font-size: 0; }
+.source-kind img:not([hidden]) { width: 22px; height: 22px; object-fit: contain; }
+.source-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+:is(#source-list, #image-list) .source-remove {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #25303a;
+  font: 600 16px/1 "Segoe UI", sans-serif;
+  -webkit-text-stroke: 2px white;
+  paint-order: stroke fill;
+}
+:is(#source-list, #image-list) .source-remove:hover:enabled {
+  color: #99404a;
+}
+:is(#source-list, #image-list) .source-remove:focus-visible {
+  outline: 2px solid var(--active-edge);
+  outline-offset: -2px;
+}
 .recent-card bdi {
   overflow-wrap: anywhere;
 }
@@ -118,3 +159,9 @@ html[data-display="light"] :is(.source-preview, .recent-thumb) {
   background: #dce6e9;
   color: #203342;
 }
+.source-card .source-preview { width: 100%; padding: 0; border: 0; cursor: zoom-in; }
+#viewer [hidden] { display: none; }
+#subset-control:not([hidden]) { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.source-select { position: absolute; inset-inline-start: 5px; inset-block-start: 5px; width: 19px; height: 19px; margin: 0; accent-color: var(--accent); }
+[data-kind="excel"] :is(.source-preview,.thumb) { background: white; }
+[data-kind="excel"] :is(.source-preview,.thumb) img { object-fit: contain; object-position: center; }

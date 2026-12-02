@@ -14,6 +14,7 @@ function resetGallery() {
 function galleryCard(file, index) {
   const card = document.createElement("button");
   card.className = "result-card";
+  if (/\.(xlsx|xlsb|xlsm|xls)$/i.test(file.name)) card.dataset.kind = "excel";
   const frame = document.createElement("div");
   frame.className = "thumb";
   const image = new Image();
@@ -37,11 +38,16 @@ function addResult(file) {
   galleryCard(file, index);
   document.getElementById("gallery-empty").hidden = true;
 }
+let inspected = null;
+let inspectionSequence = 0;
+function viewerFile() {
+  return inspected ?? galleryState.files[galleryState.file];
+}
 function drawViewer() {
-  const file = galleryState.files[galleryState.file];
+  const file = viewerFile();
   const index = galleryState.page;
   const img = document.getElementById("large");
-  img.src = imageURL(file, index);
+  img.src = inspected ? file.pages[index] : imageURL(file, index);
   img.alt = file.name + " · " + t("page") + " " + (index + 1);
   document.getElementById("image-title").textContent = file.name;
   document.getElementById("page-count").textContent =
@@ -56,12 +62,15 @@ function drawViewer() {
   );
 }
 function openViewer(index) {
+  inspected = null;
+  viewerReady(true);
   Object.assign(galleryState, { file: index, page: 0, zoom: false });
   drawViewer();
   document.getElementById("viewer").showModal();
 }
 function turnPage(delta) {
-  const pages = galleryState.files[galleryState.file].pages.length;
+  const pages = viewerFile()?.pages.length;
+  if (!pages) return;
   galleryState.page = Math.max(
     0,
     Math.min(pages - 1, galleryState.page + delta),
@@ -106,3 +115,47 @@ function showNotice(key) {
 document.getElementById("dismiss").onclick = () => {
   document.getElementById("notice").hidden = true;
 };
+
+function viewerReady(ready) {
+  document.getElementById("inspect-status").hidden = ready;
+  document.getElementById("large").hidden = !ready;
+  document.querySelector("#viewer .viewer-nav").hidden = !ready;
+}
+function inspectSource(item) {
+  const request = ++inspectionSequence;
+  inspected = { name: item.Name, pages: [] };
+  Object.assign(galleryState, { page: 0, zoom: false });
+  viewerReady(false);
+  $("large").removeAttribute("src");
+  $("image-title").textContent = item.Name;
+  $("inspect-status").textContent = t("previewLoading");
+  $("viewer").showModal();
+  post("inspect", {
+    id: item.Id,
+    request,
+    html: $("html").value,
+    excel: $("excel").value,
+  });
+}
+document.getElementById("viewer").addEventListener("close", () => {
+  if (!inspected) return;
+  inspected = null;
+  ++inspectionSequence;
+  $("large").removeAttribute("src");
+  post("closeInspection");
+});
+window.chrome.webview.addEventListener("message", ({ data }) => {
+  if (
+    data.type !== "inspection" ||
+    !inspected ||
+    data.request !== inspectionSequence
+  )
+    return;
+  if (!data.urls.length) {
+    $("inspect-status").textContent = t("noPreview");
+    return;
+  }
+  inspected.pages = data.urls;
+  viewerReady(true);
+  drawViewer();
+});

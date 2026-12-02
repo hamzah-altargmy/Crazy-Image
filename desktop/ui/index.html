@@ -18,6 +18,7 @@
     <script src="gallery.js" defer></script>
     <script src="picker-strings.js" defer></script>
     <script src="workspace-strings.js" defer></script>
+    <script src="task-strings.js" defer></script>
     <script src="app.js" defer></script>
     <script src="appearance.js" defer></script>
     <link rel="stylesheet" href="picker.css" />
@@ -43,7 +44,23 @@
       ></strong>
       <div class="tools">
         <label for="language" data-t="language"></label
-        ><select id="language"></select>
+        ><select id="language"><button><selectedcontent></selectedcontent></button></select>
+        <div id="appearance">
+          <button id="show-appearance" aria-haspopup="menu" data-label="appearance" aria-expanded="false" aria-controls="appearance-controls">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg>
+          </button>
+          <div id="appearance-controls" role="menu" aria-labelledby="show-appearance" hidden>
+            <button type="button" role="menuitemradio" data-mode="system" tabindex="-1">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3m-4 0h8"/></svg>
+              <span data-t="systemTheme"></span></button>
+            <button type="button" role="menuitemradio" data-mode="light" tabindex="-1">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+              <span data-t="light"></span></button>
+            <button type="button" role="menuitemradio" data-mode="dark" tabindex="-1">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8.4 8.4 0 0 1-10-10A8.8 8.8 0 1 0 20 14Z"/></svg>
+              <span data-t="dark"></span></button>
+          </div>
+        </div>
       </div>
     </header>
     <aside id="sidebar">
@@ -145,11 +162,13 @@
             </button>
           </div>
           <div id="path" class="path-readout" dir="auto"></div>
+          <label id="subset-control" hidden><input id="subset-mode" type="checkbox" /><span data-t="subsetFiles"></span></label>
           <label class="job-name"
             ><span data-t="taskName"></span
             ><input id="forward-title" maxlength="80"
           /></label>
           <div id="source-list" class="source-grid"></div>
+          <p id="filter-empty" role="status" data-t="filterEmpty" hidden></p>
           <h2 data-t="types"></h2>
           <div class="checks type-cards"><label class="type-card"><input type="checkbox" value="pdf" checked><img alt="" data-type-icon="pdf" hidden><strong>PDF</strong><small dir="ltr">.pdf</small></label><label class="type-card"><input type="checkbox" value="word" checked><img alt="" data-type-icon="word" hidden><strong>Word</strong><small dir="ltr">.docx</small></label><label class="type-card"><input type="checkbox" value="excel" checked><img alt="" data-type-icon="excel" hidden><strong>Excel</strong><small dir="ltr">.xlsx · .xls · .xlsm · .xlsb</small></label><label class="type-card"><input type="checkbox" value="html" checked><img alt="" data-type-icon="html" src="icons/html5.png"><strong>HTML</strong><small dir="ltr">.html · .htm</small></label></div>
           <div class="columns">
@@ -198,24 +217,7 @@
       </section>
       <section id="help" class="panel" hidden>
         <h1 data-t="help"></h1>
-        <div id="guide-toolbar">
-          <label><span id="guide-label"></span><select id="guide-step"></select></label>
-          <button id="guide-prev" data-t="prev"></button>
-          <button id="guide-next" data-t="next"></button>
-        </div>
-        <p id="guide-copy" aria-live="polite"></p>
-        <div class="guide-pair">
-          <figure><figcaption id="guide-image-label"></figcaption>
-            <button id="guide-enlarge"><img id="guide-picture" /></button>
-          </figure>
-          <figure><figcaption id="guide-video-label"></figcaption>
-            <video id="guide-video" controls muted playsinline preload="none"></video>
-          </figure>
-        </div>
-        <dialog id="guide-detail" aria-labelledby="guide-image-label">
-          <button id="guide-close" data-t="close"></button><img id="guide-large" />
-        </dialog>
-
+        <div id="guide-flow"></div>
       </section>
       <div class="status">
         <span class="lamp"></span><span id="status" role="status"></span
@@ -227,32 +229,6 @@
         ></progress>
       </div>
     </main>
-    <section id="appearance">
-      <button
-        id="show-appearance"
-        data-label="appearance"
-        aria-expanded="false"
-        aria-controls="appearance-controls"
-      >
-        ☷
-      </button>
-      <div id="appearance-controls">
-        <label
-          ><span data-t="appearance"></span
-          ><select id="display">
-            <option value="system" data-t="systemTheme"></option>
-            <option value="dark" data-t="dark"></option>
-            <option value="light" data-t="light"></option></select
-        ></label>
-        <label
-          ><span data-t="accent"></span
-          ><select id="accent">
-            <option value="teal" data-t="teal"></option>
-            <option value="blue" data-t="blue"></option>
-            <option value="amber" data-t="amber"></option></select
-        ></label>
-      </div>
-    </section>
     <div id="notice" role="status" hidden>
       <span class="notice-icon" aria-hidden="true"></span>
       <div>
@@ -266,7 +242,7 @@
         <bdi id="image-title"></bdi
         ><button id="close-viewer" data-label="close">×</button>
       </div>
-      <div id="canvas"><img id="large" alt="" /></div>
+      <div id="canvas"><span id="inspect-status" role="status" hidden></span><img id="large" alt="" /></div>
       <div class="viewer-nav">
         <button id="prev" data-t="prev"></button><span id="page-count"></span
         ><button id="next" data-t="next"></button

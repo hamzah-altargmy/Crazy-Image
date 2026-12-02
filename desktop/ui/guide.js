@@ -1,69 +1,55 @@
 (() => {
-  const group = document.getElementById("guide-step");
-  const video = document.getElementById("guide-video");
-  const picture = document.getElementById("guide-picture");
-  const detail = document.getElementById("guide-detail");
-  const mediaTitle = {
-    ar: ["لقطة مشروحة", "تسجيل الخطوة", "اختر خطوة"],
-    en: ["Annotated screenshot", "Step recording", "Choose a step"],
-    fr: ["Capture annotée", "Vidéo de l’étape", "Choisir une étape"],
-    es: ["Captura anotada", "Vídeo del paso", "Elegir un paso"],
-    de: ["Bild mit Anleitung", "Video zum Schritt", "Schritt auswählen"],
-    tr: ["Açıklamalı ekran görüntüsü", "Adım kaydı", "Adım seçin"],
-    pt: ["Captura anotada", "Vídeo da etapa", "Escolher uma etapa"],
-    zh: ["步骤图解", "操作录像", "选择步骤"],
-  };
-  let index = 0;
-  function displayStep() {
-    index = group.selectedIndex;
-    const [title, instruction] = guideContent[lang][index];
-    const base = "guide-media/" + guideIds[index];
-    const [imageLabel, videoLabel] = mediaTitle[lang];
-    $("guide-copy").textContent = instruction;
-    $("guide-image-label").textContent = imageLabel;
-    $("guide-video-label").textContent = videoLabel;
-    $("guide-prev").disabled = index === 0;
-    $("guide-next").disabled = index === guideIds.length - 1;
-    picture.alt = imageLabel + " · " + title;
-    picture.src = base + ".webp";
-    $("guide-enlarge").setAttribute("aria-label", t("zoom") + " · " + title);
-    video.pause();
-    video.poster = picture.src;
-    video.src = base + ".mp4";
-    video.setAttribute("aria-label", videoLabel + " · " + title);
+  const flow = $("guide-flow");
+  function pauseOthers(current) {
+    for (const video of flow.querySelectorAll("video")) {
+      if (video !== current && !video.paused) video.pause();
+    }
   }
-  function translateGuide() {
-    const format = new Intl.NumberFormat(lang);
-    group.replaceChildren(
-      ...guideContent[lang].map(
-        ([title], i) =>
-          new Option(format.format(i + 1) + " · " + title, guideIds[i]),
-      ),
-    );
-    group.selectedIndex = index;
-    $("guide-label").textContent = mediaTitle[lang][2];
-    displayStep();
+  const near = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (isIntersecting && !target.hasAttribute("src")) {
+        target.src = target.dataset.src;
+        target.preload = "metadata";
+      } else if (!isIntersecting && !target.paused) target.pause();
+    }
+  }, {rootMargin:"180px 0px"});
+  function render() {
+    near.disconnect();
+    pauseOthers(null);
+    flow.replaceChildren();
+    const numbers = new Intl.NumberFormat(lang);
+    guideStarts.forEach((start, groupIndex) => {
+      const section = document.createElement("section");
+      const heading = document.createElement("h2");
+      heading.textContent = guideTopics[lang][groupIndex];
+      section.append(heading);
+      for (let i = start; i < (guideStarts[groupIndex + 1] ?? guideIds.length); i++) {
+        const step = document.createElement("div");
+        step.className = "guide-step";
+        const title = document.createElement("h3");
+        title.id = "guide-" + guideIds[i];
+        title.textContent = numbers.format(i + 1) + " · " + guideContent[lang][i][0];
+        const list = document.createElement("ol");
+        for (const line of guideDirections(lang, i)) {
+          const item = document.createElement("li");
+          item.textContent = line;
+          list.append(item);
+        }
+        const video = document.createElement("video");
+        video.controls = video.muted = video.playsInline = true;
+        video.dataset.src = "guide-media/" + guideIds[i] + ".mp4";
+        video.setAttribute("aria-labelledby", title.id);
+        video.addEventListener("play", () => pauseOthers(video));
+        step.append(title, list, video);
+        section.append(step);
+        near.observe(video);
+      }
+      flow.append(section);
+    });
   }
-  group.onchange = displayStep;
-  for (const [id, delta] of [
-    ["guide-prev", -1],
-    ["guide-next", 1],
-  ]) {
-    $(id).onclick = () => {
-      group.selectedIndex = index + delta;
-      displayStep();
-      if ($(id).disabled) group.focus();
-    };
-  }
-  $("guide-enlarge").onclick = () => {
-    $("guide-large").src = picture.src;
-    $("guide-large").alt = picture.alt;
-    detail.showModal();
-  };
-  $("guide-close").onclick = () => detail.close();
-  $("language").addEventListener("change", translateGuide);
+  $("language").addEventListener("change", render);
   document.querySelector("nav").addEventListener("click", () => {
-    if ($("help").hidden) video.pause();
+    if ($("help").hidden) pauseOthers(null);
   });
-  translateGuide();
+  render();
 })();

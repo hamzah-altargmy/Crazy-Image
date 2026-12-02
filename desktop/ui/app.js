@@ -77,9 +77,16 @@ function translate() {
   $("notice").hidden = true;
   refresh();
 }
-Object.entries(names).forEach(([value, label]) =>
-  $("language").add(new Option(label, value)),
-);
+const flagCodes = { ar: "sa", en: "gb", fr: "fr", es: "es", de: "de", tr: "tr", pt: "pt", zh: "cn" };
+for (const [value, label] of Object.entries(names)) {
+  const option = new Option(label, value);
+  option.lang = value;
+  const flag = new Image();
+  flag.alt = "";
+  flag.src = "icons/flags/" + flagCodes[value] + ".svg";
+  option.prepend(flag);
+  $("language").add(option);
+}
 $("language").value = lang;
 $("language").onchange = (e) => {
   lang = e.target.value;
@@ -109,7 +116,10 @@ document.querySelectorAll("nav [data-tab]").forEach(
       if (matchMedia("(max-width:700px)").matches) collapse(true);
     }),
 );
-checks.forEach((c) => (c.onchange = refresh));
+checks.forEach((c) => (c.onchange = () => {
+  drawSources("docs");
+  refresh();
+}));
 $("review-errors").onclick = () =>
   document.querySelector('[data-tab="activity"]').click();
 

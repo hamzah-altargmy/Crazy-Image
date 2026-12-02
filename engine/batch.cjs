@@ -21,6 +21,13 @@ async function* discover(dir, selected) {
 }
 async function main() {
   let input = process.argv[2];
+  let commands;
+  if (process.env.CRAZY_IMAGE_BATCH_CONTROL === "1") {
+    commands = require("node:readline")
+      .createInterface({ input: process.stdin, crlfDelay: Infinity })
+      [Symbol.asyncIterator]();
+    input = (await commands.next()).value;
+  }
   if (input === undefined) {
     process.stdin.setEncoding("utf8");
     input = "";
@@ -81,6 +88,21 @@ async function main() {
   );
   emit({ type: "output", path: output });
   for (const { file, kind, name: displayName } of files) {
+    if (commands) {
+      emit({ type: "checkpoint", file });
+      const command = (await commands.next()).value;
+      if (command?.startsWith("skip:")) {
+        emit({
+          type: "failed",
+          name: displayName ?? path.relative(root, file),
+          error: command.slice(5),
+          kind,
+        });
+        process.exitCode = 2;
+        continue;
+      }
+      if (command !== "continue") break;
+    }
     const name = displayName ?? path.relative(root, file);
     emit({ type: "file", name });
     try {
@@ -91,19 +113,59 @@ async function main() {
         path.join(output, name + ".images"),
         kind,
         settings,
+        commands &&
+          (async () => {
+            emit({ type: "publishCheck" });
+            if ((await commands.next()).value !== "continue")
+              throw Object.assign(new Error("Canceled"), {
+                code: "USER_CANCEL",
+              });
+          }),
       );
       emit({ type: "ok", name, images: pages.length, pages });
     } catch (err) {
+      if (err.code === "USER_CANCEL") break;
+      const reason = {
+        EACCES: "accessFailed",
+        EPERM: "accessFailed",
+        ENOSPC: "spaceFailed",
+        ENAMETOOLONG: "pathFailed",
+        OFFICE_NO_PDF: "officeFailed",
+        MODULE_NOT_FOUND: "dependency",
+      };
+      const diagnostic = String(err.stderr || "");
+      const pdfIssue =
+        kind === "pdf" &&
+        (/incorrect password/i.test(diagnostic)
+          ? "sourcePassword"
+          : /couldn.t read xref table|couldn.t find trailer dictionary/i.test(
+                diagnostic,
+              )
+            ? "sourceCorrupt"
+            : null);
       const error =
-        err.code === "ENOENT" || err.code === "MODULE_NOT_FOUND"
-          ? "dependency"
-          : "conversion";
-      emit({ type: "failed", name, error, kind });
+        pdfIssue ||
+        reason[err.code] ||
+        (err.killed
+          ? "timeoutFailed"
+          : err.code === "ENOENT" && err.syscall?.startsWith("spawn")
+            ? "dependency"
+            : err.stage || "conversion");
+      const detail = String(
+        err.diagnostic || err.stderr || err.code || err.message || "",
+      )
+        .trim()
+        .slice(-350);
+      emit({ type: "failed", name, error, detail, kind });
       process.exitCode = 2;
     }
   }
 }
-main().catch(() => {
-  emit({ type: "fatal" });
-  process.exitCode = 1;
-});
+main()
+  .finally(() => {
+    if (process.env.CRAZY_IMAGE_BATCH_CONTROL === "1") process.stdin.destroy();
+  })
+  .catch(() => {
+    emit({ type: "fatal" });
+    process.exitCode = 1;
+  });

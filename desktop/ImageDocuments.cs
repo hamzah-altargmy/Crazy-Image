@@ -5,10 +5,16 @@ using System.Xml;
 
 namespace CrazyImage;
 
+sealed class ImageSourceException(string file, string reason) : Exception(reason)
+{
+    public string File { get; } = file;
+    public string Reason { get; } = reason;
+}
+
 static class ImageDocuments
 {
     internal static readonly HashSet<string> Extensions = new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".bmp" };
-    public static async Task<string> Export(string[] files, string format, Action<int> progress)
+    public static async Task<string> Export(string[] files, string format, Action<int> progress, Func<Task> checkpoint, CancellationToken cancel)
     {
         if (files.Length == 0 || format is not ("pdf" or "docx" or "html")) throw new ArgumentException();
         var root = Path.Combine(Path.GetDirectoryName(files[0])!, "Crazy Image Output");
@@ -18,7 +24,8 @@ static class ImageDocuments
         try
         {
             var source = Path.Combine(temp, format == "html" ? "Images.html" : "Images.fodt");
-            await Task.Run(() => Write(source, files, format == "html", progress));
+            await Write(source, files, format == "html", progress, checkpoint, cancel);
+            await checkpoint();
             if (format != "html")
             {
                 var custom = Environment.GetEnvironmentVariable("CRAZY_IMAGE_OFFICE");
@@ -26,11 +33,13 @@ static class ImageDocuments
                 var start = new ProcessStartInfo(custom ?? (File.Exists(office) ? office : "soffice.com")) { UseShellExecute = false, CreateNoWindow = true };
                 foreach (var arg in new[] { "-env:UserInstallation=" + new Uri(Path.Combine(temp, "profile")).AbsoluteUri, "--headless", "--infilter=OpenDocument Text Flat XML", "--convert-to", format == "pdf" ? "pdf:writer_pdf_Export" : "docx:Office Open XML Text", "--outdir", temp, source }) start.ArgumentList.Add(arg);
                 using var process = Process.Start(start)!;
-                using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
-                try { await process.WaitForExitAsync(timeout.Token); } catch (OperationCanceledException) { if (!process.HasExited) process.Kill(true); throw; }
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+                timeout.CancelAfter(TimeSpan.FromMinutes(5));
+                try { await process.WaitForExitAsync(timeout.Token); } catch (OperationCanceledException) { if (!process.HasExited) process.Kill(true); await process.WaitForExitAsync(); throw; }
                 source = Path.ChangeExtension(source, format);
                 if (process.ExitCode != 0 || !File.Exists(source)) throw new IOException();
             }
+            await checkpoint();
             var resultFolder = Path.Combine(root, DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N")[..8]);
             Directory.CreateDirectory(resultFolder);
             var dest = Path.Combine(resultFolder, "Images." + format);
@@ -42,13 +51,16 @@ static class ImageDocuments
         finally { Directory.Delete(temp, true); }
     }
 
-    private static void Write(string file, string[] files, bool html, Action<int> progress)
+    private static async Task Write(string file, string[] files, bool html, Action<int> progress, Func<Task> checkpoint, CancellationToken cancel)
     {
         using var w = new StreamWriter(file, false, new System.Text.UTF8Encoding(false));
         if (html) w.Write("<!doctype html><html><head><meta charset='utf-8'/><title>Images</title><style>body{margin:0;background:#202830}figure{margin:1rem auto;text-align:center;break-after:page}img{max-width:100%;height:auto}@media print{body{background:white}figure{margin:0}img{max-height:95vh}figure:last-child{break-after:auto}}</style></head><body>");
         else w.Write(Header);
         for (int i = 0; i < files.Length; i++)
         {
+            await checkpoint();
+            await Task.Run(() => {
+            if (SourceIntegrity.Check(files[i], "image") is string reason) throw new ImageSourceException(files[i], reason);
             using var image = Image.FromFile(files[i]); Thumbnails.Orient(image);
             using var bytes = new MemoryStream();
             bool jpeg = Path.GetExtension(files[i]).ToLowerInvariant() is ".jpg" or ".jpeg";
@@ -66,6 +78,7 @@ static class ImageDocuments
             }
             var buffer = bytes.GetBuffer(); w.Write(Convert.ToBase64String(buffer, 0, (int)bytes.Length));
             w.Write(html ? "'/></figure>" : "</office:binary-data></draw:image></draw:frame></text:p>");
+            }, cancel);
             progress(i + 1);
         }
         w.Write(html ? "</body></html>" : "</office:text></office:body></office:document>");

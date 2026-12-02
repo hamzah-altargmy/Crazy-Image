@@ -11,6 +11,7 @@ static class Program
     [STAThread]
     static void Main(string[] args)
     {
+        if (args is ["--frame-sheets", var directory, var format]) { Environment.ExitCode = SheetFrame.Save(directory, format); return; }
         ApplicationConfiguration.Initialize();
         Application.Run(new MainWindow(args));
     }
@@ -36,6 +37,7 @@ sealed partial class MainWindow : Form
         MinimumSize = new Size(600, 530);
         StartPosition = FormStartPosition.CenterScreen;
         Controls.Add(view);
+        FormClosed += (_, _) => inspection.Close();
         Shown += async (_, _) => await Init();
         FormClosing += (_, e) => { if (jobs.Busy) { e.Cancel = true; Send(new { type = "busyJobs" }); } };
     }
@@ -50,6 +52,7 @@ sealed partial class MainWindow : Form
             var core = view.CoreWebView2;
             core.SetVirtualHostNameToFolderMapping("crazy-image.invalid", Path.Combine(AppContext.BaseDirectory, "ui"), CoreWebView2HostResourceAccessKind.Deny);
             previews.Attach(core);
+            inspection.Attach(core);
             core.Settings.AreHostObjectsAllowed = false;
             core.Settings.AreDevToolsEnabled = false;
             core.Settings.AreDefaultContextMenusEnabled = false;
@@ -77,7 +80,7 @@ sealed partial class MainWindow : Form
                     {
                         var rows = await browser.Import(group.ToArray(), group.Key.folders, group.Key.images);
                         if (rows.Length > 0) folder = rows[0].Root;
-                        if (rows.Length > 0) Send(new { type = "picked", images = group.Key.images, rows = rows.Select(x => new { x.Id, x.Name, x.Kind, x.File, x.Root }), launch = true });
+                        if (rows.Length > 0) Send(new { type = "picked", folders = group.Key.folders, images = group.Key.images, rows = rows.Select(x => new { x.Id, x.Name, x.Kind, x.File, x.Root }), launch = true });
                     }
                     catch (IOException) { Send(new { type = "pickError", images = group.Key.images }); }
                 }
@@ -98,6 +101,11 @@ sealed partial class MainWindow : Form
         switch (data.GetProperty("action").GetString())
         {
             case "pickNative": await NativePick(data); break;
+            case "inspect":
+                var source = browser.Find(data.GetProperty("id").GetString()!);
+                if (source != null) await inspection.Open(source, data, message => { if (!IsDisposed) Send(message); });
+                break;
+            case "closeInspection": inspection.Close(); break;
             case "thumbnail": await Thumbnail(data); break;
 
             case "recent": OpenRecent(data); break;
@@ -105,9 +113,12 @@ sealed partial class MainWindow : Form
             case "open" when output != null && Directory.Exists(output):
                 Process.Start(new ProcessStartInfo(output) { UseShellExecute = true });
                 break;
+            case "jobControl":
+                jobs.Command(data.GetProperty("id").GetString()!, data.GetProperty("command").GetString()!, j => Send(new { type = "job", job = j }));
+                break;
             case "jobResult":
                 var finished = jobs.Find(data.GetProperty("id").GetString()!);
-                if (finished?.Output != null && finished.Status is "done" or "partial")
+                if (finished?.Output != null && finished.Images > 0 && finished.Status is "done" or "partial" or "canceled")
                     ShowResult(finished.Format is "png" or "jpg" ? "images" : finished.Format, finished.Output);
                 break;
             case "run" or "makeDocument" when !picking:

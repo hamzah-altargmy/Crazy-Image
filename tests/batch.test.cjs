@@ -67,6 +67,7 @@ test("language packs contain matching nonempty keys", async () => {
         path.join(__dirname, "../desktop/ui/workspace-strings.js"),
         "utf8",
       )) +
+      (await fs.readFile(path.join(__dirname, "../desktop/ui/task-strings.js"), "utf8")) +
       "; messages",
   );
   assert.equal(Object.keys(langs).length, 8);

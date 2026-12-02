@@ -29,16 +29,39 @@ function button(text, key, handler) {
   return b;
 }
 const shown = { docs: 24, images: 24 };
+const subsetIds = new Set();
+function matchesSelection(item) {
+  return (
+    matchesType(item) && (!$("subset-mode").checked || subsetIds.has(item.Id))
+  );
+}
+$("subset-mode").onchange = () => {
+  drawSources("docs");
+  syncWorkspace();
+};
+function matchesType(item) {
+  return checks.some(
+    (control) => control.checked && control.value === item.Kind,
+  );
+}
 function drawSources(which) {
-  const items = workspace[which],
+  const items =
+      which === "docs" ? workspace.docs.filter(matchesType) : workspace.images,
     box = $(which === "docs" ? "source-list" : "image-list");
   box.querySelectorAll("[data-thumb]").forEach((el) => observer.unobserve(el));
   box.replaceChildren();
+  if (which === "docs")
+    $("filter-empty").hidden = !workspace.docs.length || items.length > 0;
   items.slice(0, shown[which]).forEach((item, index) => {
     const card = document.createElement("article");
     card.className = "source-card";
     card.title = item.File;
-    const figure = document.createElement("div");
+    card.dataset.kind = item.Kind;
+    const figure = document.createElement("button");
+    figure.type = "button";
+    figure.setAttribute("aria-label", t("previewSource") + " · " + item.Name);
+    figure.title = t("previewSource");
+    figure.onclick = () => inspectSource(item);
     figure.className = "source-preview";
     figure.dataset.thumb = item.Id;
     const pic = thumbs.get(item.Id);
@@ -53,16 +76,23 @@ function drawSources(which) {
       figure.textContent = "…";
       observer.observe(figure);
     }
+    const caption = document.createElement("div");
+    caption.className = "source-caption";
+    const kind = document.createElement("span");
+    kind.className = "source-kind";
+    kind.setAttribute("aria-hidden", "true");
+    kind.textContent = item.Name.split(".").pop().toUpperCase();
+    const template = document.querySelector(
+      '.type-card img[data-type-icon="' + item.Kind + '"]',
+    );
+    if (template) kind.append(template.cloneNode());
     const name = document.createElement("bdi");
+    name.className = "source-name";
     name.textContent = item.Name;
+    name.title = item.Name;
+    caption.append(kind, name);
     const tools = document.createElement("div");
     tools.className = "card-tools";
-    const order = document.createElement("small");
-    order.textContent =
-      which === "images"
-        ? String(index + 1)
-        : item.Name.split(".").pop().toUpperCase();
-    tools.append(order);
     const move = (delta) => {
       [items[index], items[index + delta]] = [
         items[index + delta],
@@ -71,6 +101,9 @@ function drawSources(which) {
       drawSources(which);
     };
     if (which === "images") {
+      const order = document.createElement("small");
+      order.textContent = String(index + 1);
+      tools.append(order);
       for (const [delta, label, sign] of [
         [-1, "earlier", "−1"],
         [1, "later", "+1"],
@@ -84,13 +117,33 @@ function drawSources(which) {
       }
     }
     const remove = button("×", "remove", () => {
-      items.splice(index, 1);
+      const source = workspace[which];
+      source.splice(source.indexOf(item), 1);
+      subsetIds.delete(item.Id);
+      if (!workspace.docs.some((d) => d.fromFolder))
+        $("subset-mode").checked = false;
       drawSources(which);
       syncWorkspace();
     });
     remove.disabled = workspace.creating || state.busy;
-    tools.append(remove);
-    card.append(figure, name, tools);
+    remove.className = "source-remove";
+    remove.title = t("remove") + " · " + item.Name;
+    remove.setAttribute("aria-label", remove.title);
+    card.append(figure, remove, caption);
+    if (which === "docs" && $("subset-mode").checked) {
+      const select = document.createElement("input");
+      select.type = "checkbox";
+      select.className = "source-select";
+      select.checked = subsetIds.has(item.Id);
+      select.setAttribute("aria-label", item.Name);
+      select.onchange = () => {
+        if (select.checked) subsetIds.add(item.Id);
+        else subsetIds.delete(item.Id);
+        syncWorkspace();
+      };
+      card.append(select);
+    }
+    if (which === "images") card.append(tools);
     box.append(card);
   });
   if (items.length > shown[which])
@@ -103,20 +156,19 @@ function drawSources(which) {
 }
 function syncWorkspace() {
   const locked = workspace.picking;
+  $("subset-control").hidden = !workspace.docs.some((d) => d.fromFolder);
   for (const id of ["pick", "pick-folders", "image-files", "image-dirs"])
     $(id).disabled = locked;
-  $("run").disabled =
-    locked ||
-    !workspace.docs.some((d) =>
-      checks.some((c) => c.checked && d.Kind === c.value),
-    );
+  $("run").disabled = locked || !workspace.docs.some(matchesSelection);
   $("make-doc").disabled = locked || !workspace.images.length;
   $("document-format").disabled = locked;
   for (const [which, id] of [
     ["docs", "path"],
     ["images", "reverse-path"],
   ]) {
-    const paths = [...new Set(workspace[which].map((item) => item.Root))];
+    const paths = [
+      ...new Set(workspace[which].map((item) => item.selectedPath)),
+    ];
     const field = $(id);
     field.textContent = paths.length ? paths.join("\n") : t("choose");
     field.title = field.textContent;
@@ -138,6 +190,8 @@ function picked(e) {
     known = new Set(items.map((i) => i.Id));
   for (const row of e.rows)
     if (!known.has(row.Id)) {
+      row.fromFolder = !!e.folders;
+      row.selectedPath = e.folders ? row.Root : row.File;
       items.push(row);
       known.add(row.Id);
     }

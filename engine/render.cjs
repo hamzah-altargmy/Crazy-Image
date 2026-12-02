@@ -25,11 +25,12 @@ async function poppler() {
     path.join(bundle, "native/poppler/Library/bin/pdftoppm.exe"),
   ]);
 }
-async function rasterize(pdf, dir, format) {
+async function rasterize(pdf, dir, format, wholeSheet = false) {
+  const frameHost = wholeSheet && process.env.CRAZY_IMAGE_SHEET_HOST;
   await run(
     await poppler(),
     [
-      format === "jpg" ? "-jpeg" : "-png",
+      format === "jpg" && !frameHost ? "-jpeg" : "-png",
       "-r",
       "200",
       pdf,
@@ -37,8 +38,9 @@ async function rasterize(pdf, dir, format) {
     ],
     options,
   );
+  if (frameHost) await run(frameHost, ["--frame-sheets", dir, format], options);
 }
-async function office(source, dir, kind, sheetMode) {
+async function office(source, dir, kind, sheetMode, firstPageOnly = false) {
   const tool = await installed("soffice.com", [
     process.env.CRAZY_IMAGE_OFFICE,
     path.join(process.env.ProgramFiles, "LibreOffice/program/soffice.com"),
@@ -48,20 +50,41 @@ async function office(source, dir, kind, sheetMode) {
   if (kind === "excel" && sheetMode === "sheet")
     filter +=
       ':{"SinglePageSheets":{"type":"boolean","value":"true"},"UseLosslessCompression":{"type":"boolean","value":"true"}}';
-  await run(
-    tool,
-    [
-      "-env:UserInstallation=" + pathToFileURL(path.join(dir, "profile")).href,
-      "--headless",
-      "--convert-to",
-      filter,
-      "--outdir",
-      dir,
-      source,
-    ],
-    options,
-  );
-  return path.join(dir, path.parse(source).name + ".pdf");
+  if (firstPageOnly) filter += ':{"PageRange":{"type":"string","value":"1"}}';
+  async function exportPdf(input) {
+    const output = path.join(dir, path.parse(input).name + ".pdf");
+    const { stderr, stdout } = await run(
+      tool,
+      [
+        "-env:UserInstallation=" +
+          pathToFileURL(path.join(dir, "profile")).href,
+        "--headless",
+        "--convert-to",
+        filter,
+        "--outdir",
+        dir,
+        input,
+      ],
+      options,
+    );
+    if (!(await fs.stat(output).catch(() => null))?.size) {
+      const problem = new Error("No PDF was produced by LibreOffice");
+      problem.code = "OFFICE_NO_PDF";
+      problem.diagnostic = (stderr || stdout).trim().slice(-350);
+      throw problem;
+    }
+    return output;
+  }
+  try {
+    return await exportPdf(source);
+  } catch (error) {
+    if (error.code !== "OFFICE_NO_PDF") throw error;
+    // Some Office imports fail on long paths without setting a nonzero exit status.
+    const shortDir = await fs.mkdtemp(path.join(dir, "input-"));
+    const shortName = path.join(shortDir, "source" + path.extname(source));
+    await fs.copyFile(source, shortName);
+    return await exportPdf(shortName);
+  }
 }
 function automation() {
   let lib;
@@ -81,7 +104,11 @@ async function html(source, dir, settings) {
     const page = await browser.newPage({
       viewport: { width: 1440, height: 900 },
       acceptDownloads: false,
+      javaScriptEnabled: !settings.preview,
+      serviceWorkers: settings.preview ? "block" : "allow",
     });
+    if (settings.preview)
+      await page.route(/^https?:/, (route) => route.abort());
     await page.goto(pathToFileURL(source).href, { waitUntil: "load" });
     if (settings.html === "screen") {
       await page.screenshot({
@@ -105,8 +132,9 @@ async function html(source, dir, settings) {
     await browser.close();
   }
 }
-async function convert(source, dest, kind, settings) {
+async function convert(source, dest, kind, settings, beforeSave) {
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "crazy-image-"));
+  let stage = "renderFailed";
   try {
     if (kind === "html") await html(source, tmp, settings);
     else {
@@ -114,12 +142,20 @@ async function convert(source, dest, kind, settings) {
         kind === "pdf"
           ? source
           : await office(source, tmp, kind, settings.excel);
-      await rasterize(pdf, tmp, settings.format);
+      stage = "rasterFailed";
+      await rasterize(
+        pdf,
+        tmp,
+        settings.format,
+        kind === "excel" && settings.excel === "sheet",
+      );
     }
     const images = (await fs.readdir(tmp)).filter((name) =>
       /^page-\d+\.(png|jpg)$/.test(name),
     );
     if (!images.length) throw Error("NO_IMAGES");
+    if (beforeSave) await beforeSave();
+    stage = "saveFailed";
     await fs.mkdir(path.dirname(dest), { recursive: true });
     const staging = await fs.mkdtemp(
       path.join(path.dirname(dest), ".partial-"),
@@ -132,8 +168,13 @@ async function convert(source, dest, kind, settings) {
       await fs.rm(staging, { force: true, recursive: true });
     }
     return images.sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  } catch (error) {
+    error.stage = stage;
+    throw error;
   } finally {
-    await fs.rm(tmp, { force: true, recursive: true });
+    await fs
+      .rm(tmp, { force: true, recursive: true, maxRetries: 5, retryDelay: 180 })
+      .catch(() => {});
   }
 }
-module.exports = { convert, office, poppler, automation };
+module.exports = { convert, office, poppler, automation, html, rasterize };

@@ -1,5 +1,9 @@
 const workspaceMessages = {
   ar: {
+    subsetFiles: "اختيار ملفات معيّنة من القائمة",
+    previewSource: "معاينة الملف",
+    previewLoading: "جارٍ فتح المعاينة…",
+    filterEmpty: "لا تظهر مستندات بالأنواع المحددة. فعّل نوعًا آخر لعرض ملفاته.",
     tasks: "المهام",
     taskName: "اسم المهمة (اختياري)",
     queued: "في الانتظار",
@@ -22,6 +26,10 @@ const workspaceMessages = {
     emptyPick: "لم تُضف ملفات مدعومة",
   },
   en: {
+    subsetFiles: "Select specific files from the list",
+    previewSource: "Preview file",
+    previewLoading: "Opening preview…",
+    filterEmpty: "No documents match the selected types. Enable another type to show its files.",
     tasks: "Tasks",
     taskName: "Task name (optional)",
     queued: "Queued",
@@ -44,6 +52,10 @@ const workspaceMessages = {
     emptyPick: "No supported files added",
   },
   fr: {
+    subsetFiles: "Choisir des fichiers dans la liste",
+    previewSource: "Aperçu du fichier",
+    previewLoading: "Chargement…",
+    filterEmpty: "Aucun document ne correspond aux types sélectionnés. Activez un autre type.",
     tasks: "Tâches",
     taskName: "Nom de tâche (facultatif)",
     queued: "En attente",
@@ -66,6 +78,10 @@ const workspaceMessages = {
     emptyPick: "Aucun fichier compatible ajouté",
   },
   es: {
+    subsetFiles: "Elegir archivos de la lista",
+    previewSource: "Vista previa del archivo",
+    previewLoading: "Abriendo la vista previa…",
+    filterEmpty: "Ningún documento coincide con los tipos seleccionados. Activa otro tipo.",
     tasks: "Tareas",
     taskName: "Nombre de tarea (opcional)",
     queued: "En cola",
@@ -88,6 +104,10 @@ const workspaceMessages = {
     emptyPick: "No se añadieron archivos compatibles",
   },
   de: {
+    subsetFiles: "Einzelne Dateien aus der Liste wählen",
+    previewSource: "Dateivorschau",
+    previewLoading: "Vorschau wird geöffnet…",
+    filterEmpty: "Keine Dokumente entsprechen den gewählten Typen. Aktivieren Sie einen weiteren Typ.",
     tasks: "Aufträge",
     taskName: "Auftragsname (optional)",
     queued: "In Warteschlange",
@@ -110,6 +130,10 @@ const workspaceMessages = {
     emptyPick: "Keine passenden Dateien hinzugefügt",
   },
   tr: {
+    subsetFiles: "Listeden dosya seç",
+    previewSource: "Dosyayı önizle",
+    previewLoading: "Önizleme açılıyor…",
+    filterEmpty: "Seçilen türlerle eşleşen belge yok. Başka bir tür seçin.",
     tasks: "Görevler",
     taskName: "Görev adı (isteğe bağlı)",
     queued: "Sırada",
@@ -132,6 +156,10 @@ const workspaceMessages = {
     emptyPick: "Desteklenen dosya eklenmedi",
   },
   pt: {
+    subsetFiles: "Escolher ficheiros da lista",
+    previewSource: "Pré-visualizar ficheiro",
+    previewLoading: "A abrir a pré-visualização…",
+    filterEmpty: "Nenhum documento corresponde aos tipos selecionados. Ative outro tipo.",
     tasks: "Tarefas",
     taskName: "Nome da tarefa (opcional)",
     queued: "Na fila",
@@ -154,6 +182,10 @@ const workspaceMessages = {
     emptyPick: "Nenhum arquivo compatível adicionado",
   },
   zh: {
+    subsetFiles: "从列表中选择指定文件",
+    previewSource: "预览文件",
+    previewLoading: "正在打开预览…",
+    filterEmpty: "没有符合所选类型的文档。请选择其他类型以显示文件。",
     tasks: "任务",
     taskName: "任务名称（可选）",
     queued: "排队中",

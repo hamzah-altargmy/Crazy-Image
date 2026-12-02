@@ -1,51 +1,53 @@
-# Crazy Image · مجنون الصور
+# مجنون الصور · Crazy Image
 
-A Windows x64 desktop utility for turning document folders into PNG or JPEG images. Choose a folder once and convert supported files in its subfolders. The Arabic interface opens right to left. Change the language in the header at any time.
+تطبيق سطح مكتب لويندوز يحوّل مستنداتك إلى صور، ويجمع صورك في ملف PDF أو Word أو HTML. اختر ملفات بعينها أو مجلدات بفروعها، وافحص المحتوى داخل التطبيق قبل بدء التحويل.
 
-[دليل التشغيل بالعربية](docs/AR.md) · [Development, verification and architecture](docs/DEVELOPMENT.md) · [Third-party notices](docs/NOTICES.md)
+[تنزيل إصدار Windows x64](https://github.com/hamz-a11y/Crazy-Image/releases/latest) · [الدليل المصوّر على GitHub](docs/VISUAL-AR.md) · [English guide](docs/EN.md)
 
-## Run the desktop app
+![شاشة اختيار اتجاه التحويل في مجنون الصور](desktop/ui/guide-media/home.webp)
 
-1. Download the Windows x64 ZIP from this private repository’s **Releases**. Extract the complete folder into a location you can write to.
-2. Install any missing prerequisites in the table below. Launch **Crazy Image.exe** from the extracted folder.
-3. On Home, choose documents to images or images to document. Add files or folders with the native Windows picker. Ctrl selects separate entries and Shift selects a range. Add more locations by reopening the picker. Review thumbnails and paths before starting.
-4. For documents, select format cards, HTML and Excel modes and PNG or JPEG. For images, use −1 and +1 to arrange PNG, JPEG or BMP sources, then choose PDF, DOCX or standalone HTML. PDF and DOCX creation require LibreOffice.
-5. Name the task and start it. Two tasks run concurrently. Each has its own sources, progress, errors and result action. Outputs are saved in a separate batch under Crazy Image Output at the first selected source root. Home keeps the twelve most recent successful or partially successful batches.
-6. Open **User guide** in the sidebar. Each of its 15 steps has a numbered red arrow, a screenshot you can enlarge and a short silent screen recording. Playback is manual and works offline. Instructions follow the interface language. Recordings and embedded labels use Arabic.
-[*Visual guide in Arabic*](docs/VISUAL-AR.md)
+## شغّل التطبيق لأول مرة
 
-| Input | Available output |
+1. نزّل ملف ZIP من صفحة الإصدار، وفكّ ضغطه كاملًا في مجلد لديك صلاحية الكتابة فيه.
+2. تأكّد من تثبيت متطلبات التشغيل أدناه. افتح **Crazy Image.exe** من المجلد المستخرج.
+3. من الرئيسية اختر **تحويل المستندات إلى صور** أو **من صور إلى مستند**. يمكنك تغيير اللغة والمظهر من الشريط العلوي.
+
+| ما تريد تشغيله | ما تحتاجه على Windows x64 |
 | --- | --- |
-| PDF | Each PDF page as an image at 200 DPI |
-| HTML, HTM | Each printed page at 200 DPI using print CSS, or a full-length browser capture at a 1440 CSS-pixel viewport |
-| DOCX | Each printed page at 200 DPI |
-| XLSX, XLS, XLSM, XLSB | One content-sized image per sheet, or one per printed page, at 200 DPI |
+| نافذة التطبيق | [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) و[Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) |
+| محرك تحويل المستندات إلى صور | [Node.js 22 أو أحدث](https://nodejs.org/) مع إتاحة الأمر `node.exe` في PATH |
+| صفحات PDF والطباعة والصور الكاملة لأوراق Excel | [Poppler](https://poppler.freedesktop.org/) مع إتاحة `pdftoppm.exe` |
+| مستندات Word وExcel، وإنشاء PDF أو DOCX من الصور | [LibreOffice](https://www.libreoffice.org/download/download-libreoffice/) |
+| صفحات HTML | Microsoft Edge، ويُستخدم Poppler أيضًا عند اختيار صفحات الطباعة |
 
-Full-sheet mode includes hidden worksheets and ignores saved print ranges. Choose print mode to respect the workbook’s print layout. Full-page HTML renders the screen layout, including visible toolbars. For office-like HTML forms select print mode. JPEG is smaller for photographs, while PNG retains sharp text and flat colors.
+عند تثبيت المحركات في مسارات مخصّصة، عيّن `CRAZY_IMAGE_POPPLER` إلى ملف `pdftoppm.exe` و`CRAZY_IMAGE_OFFICE` إلى ملف `soffice.com` ثم أعد تشغيل التطبيق.
 
-## Prerequisites
+## نفّذ أول تحويل
 
-| Component | Required for | Setup |
-| --- | --- | --- |
-| Windows x64, [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0), [Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) | Desktop window | Install the x64 Windows Desktop runtime and Evergreen WebView2 |
-| [Node.js](https://nodejs.org/) 22 or later | Conversion engine | Make `node.exe` available on PATH and reopen the app |
-| [Poppler](https://poppler.freedesktop.org/) | Rasterizing print pages and whole sheets | Supply `pdftoppm.exe` on PATH or set `CRAZY_IMAGE_POPPLER` to its full path. A local Codex Poppler installation is also detected |
-| [LibreOffice](https://www.libreoffice.org/download/download-libreoffice/) | Word and Excel | Default Windows installation is detected. For a custom install set `CRAZY_IMAGE_OFFICE` to the full path of `soffice.com` |
-| Microsoft Edge | HTML | Install the stable Microsoft Edge browser. Playwright Core ships in the ZIP |
+1. اضغط **إضافة ملفات** لاختيار مستندات بعينها، أو **إضافة مجلدات** للبحث في المجلدات الفرعية. استخدم Ctrl للتحديد المتفرق وShift للتحديد المتتابع.
+2. اضغط مصغّر الملف لمعاينة محتواه. يمكنك تحديد ملفات معيّنة من قائمة المجلد، أو الضغط على بطاقة نوع مثل Excel لإخفاء ملفاته واستبعادها من المهمة.
+3. اختر صيغة الإخراج ثم اضغط **بدء التحويل**. افتح النتيجة من بطاقة المهمة لمراجعة الصفحات. تُحفظ كل دفعة في مجلد مستقل داخل `Crazy Image Output` عند المصدر الأول، ويمكن العودة إليها من الأعمال الأخيرة في الرئيسية.
 
-The package uses installed rendering engines to keep the download small. Install the document fonts on the converting computer. Word and Excel are rendered by LibreOffice, so font substitution, unsupported features and complex layouts can differ from Microsoft Office.
+| المصدر | النتيجة التي يمكنك اختيارها |
+| --- | --- |
+| PDF أو DOCX | صورة PNG أو JPEG لكل صفحة |
+| HTML أو HTM | صفحات الطباعة للنماذج، أو صورة بطول صفحة الويب |
+| XLSX أو XLS أو XLSM أو XLSB | صورة كاملة لكل ورقة بحسب محتواها مع هامش حول الأطراف، أو صور تتبع صفحات الطباعة |
+| صور PNG أو JPEG أو BMP | ملف PDF أو DOCX أو HTML واحد بترتيب بطاقات الصور |
 
-## Languages
+**في Excel** تعرض البطاقة المعاينة المحفوظة داخل المصنف إن وُجدت، أو عيّنة سريعة من قيم الخلايا. اضغطها لفحص الرسوم والتنسيق والأوراق كاملة. يشمل تصدير الورقة الكاملة الأوراق المخفية. وقد تختلف الخطوط وفواصل الصفحات بين LibreOffice وMicrosoft Office.
 
-العربية · English · Français · Español · Deutsch · Türkçe · Português · 简体中文. Language and reading direction change immediately. The app stores the language preference in its local WebView2 profile.
+## تابع المهمة وتعامل مع الأخطاء
 
-## Diagnostics and privacy
+تعمل مهمتان بالتوازي. لكل مهمة اسم ومصادر وشريط تقدّم مستقل. يسري الإيقاف المؤقت عند نقطة آمنة بين الملفات أو قبل حفظ الصور، ويمكن الاستئناف من البطاقة نفسها. عند الإلغاء تظل النتائج المكتملة متاحة.
 
-- **No matching files** — check the file types and folder. Word lock files and prior output folders are skipped.
-- **Converter unavailable** — check the prerequisites for the failed file type and reopen the app after changing PATH.
-- **Could not read or export** — check access, disk space, encryption, damaged files and whether the document opens in the rendering application. One failed file is recorded and the batch continues. An inaccessible source directory prevents an incomplete scan from being reported as complete.
-- **Different layout** — install the original fonts, then verify the HTML print stylesheet or workbook print areas. Very large sheets and very tall webpages may exceed the rendering engine’s image or memory limits.
-- **Results** — a writable source folder is required. Jobs stage each file before publishing its images. Outputs are local. HTML conversion can load fonts, scripts, or images referenced by the source page, including remote content. Use trusted documents. The desktop interface requires no sign-in.
-- **While running** — allow the batch to finish before closing the window. The source folder can include mixed formats and repeated filenames in different subfolders.
+إذا تعذّر ملف، اقرأ السبب في الإشعار ولوحة الأخطاء، ثم اضغط اسمه لعرض المسار والتفاصيل. إذا أكّد التطبيق تلف المصدر، جرّب نسخة سليمة. أما أخطاء الصلاحيات أو المساحة أو محرّك التصدير، فعالج السبب المعروض وأعد تشغيل الملفات المتأثرة فقط.
 
-For a source build, use the instructions in the development guide.
+## اختر الشرح المناسب
+
+- **داخل المستودع** تجد 15 خطوة متتابعة بالصور والأسهم، من اختيار المصادر حتى مراجعة النتائج وتخصيص المظهر. [تصفّح الدليل المصوّر](docs/VISUAL-AR.md)
+- **داخل التطبيق** افتح **دليل الاستخدام** ومرّر داخل كل موضوع. ترافق التعليمات مقاطع قصيرة صامتة تعمل دون اتصال. تتوفر النصوص بثماني لغات والتسجيلات بالعربية.
+- **بعد تنزيل الحزمة** افتح `docs/guide.html` في المتصفح إذا أردت الشرح المصوّر دون اتصال.
+- **للتشغيل والصيانة** راجع [دليل المستخدم](docs/AR.md) و[دليل البناء والاختبار](docs/DEVELOPMENT.md) و[تراخيص المكونات](docs/NOTICES.md).
+
+تُحفظ نتائج التحويل محليًا. قد تطلب صفحات HTML موارد خارجية عند تحويلها إذا كانت مراجعها مضمّنة في المصدر.

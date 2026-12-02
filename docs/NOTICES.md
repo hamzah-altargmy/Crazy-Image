@@ -8,3 +8,5 @@ Crazy Image contains an independent desktop interface. The HUD design reference 
 - Playwright Core is distributed under Apache-2.0. The packaged npm dependency includes its license and notices.
 - Microsoft Edge, Node.js, .NET Desktop Runtime, LibreOffice and Poppler are external system prerequisites. Their publishers provide their installers and licensing terms.
 - HTML5 badge by W3C, used unmodified under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). [Original artwork and terms](https://www.w3.org/html/logo/faq.html). Office and PDF icons are obtained from Windows file associations on the local computer.
+- Country flags from [flag-icons](https://github.com/lipis/flag-icons), distributed under the MIT license included in ui/icons/flags/LICENSE.txt.
+- ExcelDataReader 3.9.0 reads workbook cells for quick previews. Its MIT license is included in ExcelDataReader-LICENSE.txt.

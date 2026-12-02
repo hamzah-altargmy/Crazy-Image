@@ -212,3 +212,7 @@
     animation: none;
   }
 }
+#notice.warning { background: #542333; color: #fff; border: 2px solid #ffabab; }
+html[data-display="light"] #notice.warning { background: #fff0f1; color: #681526; border-color: #a52a42; }
+#notice.warning .notice-icon { font-weight: 800; }
+#notice-detail { overflow-wrap: anywhere; }

@@ -63,8 +63,19 @@ A NuGet connectivity error affects SDK restore. An official mirror of the WebVie
 
 HTML files execute as browser documents in a separate sandboxed browser. They have no access to the native desktop bridge. Only process trusted inputs. Desktop launch is account-free and local. The app does not collect telemetry or upload converted files. A force-terminated process may leave a temporary directory or an incomplete batch; completed source outputs in earlier batches remain usable.
 
-## Windows x64 acceptance run
+## Updating the guides
 
-The published executable was exercised through its real WebView2 window on Windows. The source picker displayed PDF, HTM, DOCX and XLSX in an Arabic-named subfolder. Search narrowed the list to XLSX. Selecting the parent directory recursively converted four inputs to six PNG images. The workbook viewer loaded a 4009 × 209 image and navigated to a portrait sheet. Actual-size view, Escape, all eight locale choices, light/dark settings and a 660 × 570 reduced-motion view were exercised. At that size the viewport scrolled by wheel with the native scrollbar hidden.
+Edit the eight language entries in desktop/ui/guide-content.js. Run the following from the repository root to regenerate the Arabic Markdown and standalone HTML guides, then review both outputs.
 
-A batch containing a damaged PDF and a readable PDF showed partial completion with one document in the gallery and both entries in the log. Selecting only the readable file in the same picker produced one image and no errors. The worker was also run with HTML screen capture and Excel print pages in JPEG mode. Other Windows versions, older Excel formats and a clean Windows installation were not tested in this run.
+```powershell
+node scripts/build-web-guide.cjs
+npm.cmd test
+```
+
+The desktop guide plays local MP4 recordings. GitHub renders docs/VISUAL-AR.md with annotated WebP images. The build rewrites relative image paths for the extracted Windows package.
+
+## Windows x64 acceptance
+
+The desktop workflow was exercised with mixed PDF, HTML, DOCX and XLSX inputs, selected files, subfolders and image-to-document conversion. Checks included full-source inspection, two-sheet navigation, task pause/resume, cancellation, preserving completed outputs and classifying an empty file, a damaged package and a mismatched file format. The Excel full-sheet test compared the original pixels with the framed output on wide and tall sheets. The offline guides were checked for 15 playable videos and 15 loadable illustrations.
+
+The application uses the Windows machine’s installed rendering engines and fonts. A clean-machine installation and every legacy Office format have not been exercised.
