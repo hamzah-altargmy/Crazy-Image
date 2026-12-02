@@ -2,11 +2,11 @@
 
 تطبيق سطح مكتب لويندوز يحوّل مستنداتك إلى صور، ويجمع صورك في ملف PDF أو Word أو HTML. اختر ملفات بعينها أو مجلدات بفروعها، وافحص المحتوى داخل التطبيق قبل بدء التحويل.
 
-[تنزيل إصدار Windows x64](https://github.com/hamz-a11y/Crazy-Image/releases/latest) · [الدليل المصوّر على GitHub](docs/VISUAL-AR.md) · [English guide](docs/EN.md)
+[تنزيل إصدار Windows x64](https://github.com/hamzah-altargmy/Crazy-Image/releases/latest) · [الدليل المصوّر على GitHub](docs/VISUAL-AR.md) · [English guide](docs/EN.md)
 
 ![شاشة اختيار اتجاه التحويل في مجنون الصور](desktop/ui/guide-media/home.webp)
 
-**المطوّر** · [hamz-a11y](https://github.com/hamz-a11y)　 **الرخصة** · [MIT](LICENSE)　 **الإصدار** · 1.3.2
+**المطوّر** · [hamzah-altargmy](https://github.com/hamzah-altargmy)　 **الرخصة** · [MIT](LICENSE)　 **الإصدار** · 1.3.3
 
 ## جهّز مراجع بصرية لوكيل التصميم
 

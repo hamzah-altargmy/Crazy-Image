@@ -6,7 +6,7 @@
 
 Este assistente de computador converte documentos e imagens. Para orientar um agente de design com IA, converta formulários ou tabelas do projeto em imagens e anexe as páginas relevantes ao pedido. Indique o que pretende preservar, como a ordem dos campos. É você quem escolhe e partilha as imagens.
 
-Desenvolvedor · [hamz-a11y](https://github.com/hamz-a11y) · Versão 1.3.2 · [Licença do programa (MIT)](../LICENSE)
+Desenvolvedor · [hamzah-altargmy](https://github.com/hamzah-altargmy) · Versão 1.3.3 · [Licença do programa (MIT)](../LICENSE)
 
 ## Escolher fontes
 

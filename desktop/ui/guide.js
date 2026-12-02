@@ -69,7 +69,7 @@
       if (!response.ok) throw new Error();
       body.textContent = await response.text();
     } catch {
-      body.textContent = "LICENSE · https://github.com/hamz-a11y/Crazy-Image/blob/main/LICENSE";
+      body.textContent = "LICENSE · https://github.com/hamzah-altargmy/Crazy-Image/blob/main/LICENSE";
     }
   });
   render();

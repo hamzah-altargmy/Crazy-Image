@@ -6,8 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>Crazy Image</AssemblyName>
-    <Version>1.3.2</Version>
-    <Authors>hamz-a11y</Authors>
+    <Version>1.3.3</Version>
+    <Authors>hamzah-altargmy</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <ApplicationIcon>ui/icons/app.ico</ApplicationIcon>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

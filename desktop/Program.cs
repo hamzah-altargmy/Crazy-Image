@@ -59,7 +59,7 @@ sealed partial class MainWindow : Form
             core.NavigationStarting += (_, e) =>
             {
                 e.Cancel = e.Uri != Home;
-                const string profileUrl = "https://github.com/hamz-a11y";
+                const string profileUrl = "https://github.com/hamzah-altargmy";
                 if (e.Uri == profileUrl && e.IsUserInitiated && core.Source == Home)
                 {
                     try { Process.Start(new ProcessStartInfo(profileUrl) { UseShellExecute = true }); }

@@ -22,9 +22,9 @@ for (const [lang, [, title]] of Object.entries(languages)) {
   html.push("<nav>"+links.map(([code,[name]])=>code === lang ? name : '<a lang="'+code+'" href="'+htmlName(code)+'">'+name+'</a>').join(" · ")+"</nav>");
   const [developer, release] = guide.guideCredits[lang];
   const [about, description, license] = guide.guideIntroduction[lang];
-  const profile = "https://github.com/hamz-a11y";
-  html.push("<h2>"+escape(about)+"</h2><p>"+escape(description)+"</p><p>"+developer+' · <a href="'+profile+'">hamz-a11y</a> · '+release+" "+version+' · <a href="../LICENSE">'+license+" (MIT)</a></p>");
-  markdown.push("## "+about, description, developer+" · [hamz-a11y]("+profile+") · "+release+" "+version+" · ["+license+" (MIT)](../LICENSE)");
+  const profile = "https://github.com/hamzah-altargmy";
+  html.push("<h2>"+escape(about)+"</h2><p>"+escape(description)+"</p><p>"+developer+' · <a href="'+profile+'">hamzah-altargmy</a> · '+release+" "+version+' · <a href="../LICENSE">'+license+" (MIT)</a></p>");
+  markdown.push("## "+about, description, developer+" · [hamzah-altargmy]("+profile+") · "+release+" "+version+" · ["+license+" (MIT)](../LICENSE)");
   guide.guideStarts.forEach((start, group) => {
     const topic = guide.guideTopics[lang][group];
     html.push("<section><h2>" + escape(topic) + "</h2>");
